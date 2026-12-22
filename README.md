@@ -1,0 +1,40 @@
+# Leon-Display
+
+Ein Nachttisch-Display auf einem ESP32-Board mit kleinem LCD: Uhr, Wetter, Countdown und Nachtmodus. Eingerichtet wird es per Handy (Bluetooth), eingestellt im Browser, und Updates holt es sich selbst über GitHub Releases. Es braucht kein Cloud-Konto und keinen API-Schlüssel.
+
+> **Stand:** im Aufbau, noch keine Firmware. Die Dokumente beschreiben den geplanten Funktionsumfang von Version 1. Nächster Schritt: das Board bestimmen ([docs/hardware.md](docs/hardware.md)).
+
+## Dokumentation
+
+| Dokument | Für wen |
+|---|---|
+| [Anleitung](docs/leon-anleitung.md) | Alle, die das Display benutzen |
+| [Ideenkatalog](docs/ideen.md) | Wünsche für spätere Versionen, zum Ankreuzen |
+| [Technik](docs/technik.md) | Netzwerk, Updates, Notfall-Flashen, Fehlersuche |
+| [Hardware](docs/hardware.md) | Board, Display, Pinbelegung |
+| [Änderungen](CHANGELOG.md) | Was in welcher Version neu ist |
+
+## Aufbau des Repos
+
+| Ordner | Inhalt |
+|---|---|
+| [`src/`](src/README.md) | Firmware (C++, Arduino-ESP32) |
+| [`web/`](web/README.md) | Quellen der Weboberfläche, werden in die Firmware eingebettet |
+| [`docs/`](docs/index.md) | Dokumentation, später auch auf GitHub Pages |
+| [`case/`](case/README.md) | Gehäuse für den 3D-Drucker |
+
+## Bauen
+
+Geplant ist PlatformIO mit Arduino-ESP32. Die Projektdatei `platformio.ini` und die Bauanleitung kommen, sobald ESP32-Variante und Flashgröße feststehen.
+
+## Datenschutz
+
+- WLAN-Daten und Einstellungen liegen nur im Speicher des Geräts, nicht in diesem Repo.
+- Die Weboberfläche ist nur im Heimnetz erreichbar und hat keinen Login.
+- Welche Server das Gerät anspricht, steht in [docs/technik.md](docs/technik.md#netzwerk).
+
+## Quellen und Lizenz
+
+Wetterdaten: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
+
+Für dieses Repo ist noch keine Lizenz festgelegt.

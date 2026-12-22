@@ -1,0 +1,78 @@
+# Technik
+
+> **Entwurf für Version 1.** Beschreibt das geplante Verhalten. Noch nicht am Gerät geprüft.
+
+Für alle, die das Display betreuen, reparieren oder daran mitbauen.
+
+## Hardware und Strom
+
+- Board und Pinbelegung: [hardware.md](hardware.md)
+- Versorgung: 5 V über USB-C, Netzteil mit mindestens 1 A empfohlen
+
+## Netzwerk
+
+- **Nur 2,4 GHz.** Bei einem gemeinsamen WLAN-Namen für 2,4 und 5 GHz (Mesh, Band-Steering) klappt es meist trotzdem. Falls nicht, für die Einrichtung 5 GHz kurz abschalten oder ein 2,4-GHz-Gastnetz nutzen. In einem Gastnetz ist die Weboberfläche vom Heimnetz aus oft nicht erreichbar.
+- **WPA3:** Den Router auf WPA2 oder den gemischten Modus WPA2/WPA3 stellen, wenn die Verbindung mit reinem WPA3 scheitert.
+- **Eingehend:** Das Gerät ist nur im Heimnetz erreichbar, über `http://leon.local` (mDNS) und seine IP-Adresse. Am Router ist keine Portfreigabe nötig.
+
+Das Gerät ruft diese Server auf:
+
+| Server | Wofür |
+|---|---|
+| NTP-Pool | Uhrzeit |
+| `api.open-meteo.com` | Wetter |
+| `geocoding-api.open-meteo.com` | Ortssuche |
+| `api.github.com` | Suche nach neuen Versionen |
+| `github.com` und Downloadserver unter `githubusercontent.com` | Download von Updates |
+
+An Open-Meteo gehen nur der Suchbegriff bzw. die Koordinaten des eingestellten Orts. Wie bei jedem Abruf sehen die Server die öffentliche IP-Adresse des Anschlusses.
+
+## Einrichtung per Bluetooth
+
+- Ohne gespeichertes WLAN startet die Einrichtung über Bluetooth LE für die App „ESP BLE Provisioning“ von Espressif.
+- Das Gerät heißt `LEON_` plus die letzten vier Stellen seiner MAC-Adresse. Der QR-Code enthält Namen und Geheimcode (PoP). Den Code erzeugt jedes Gerät beim ersten Start zufällig selbst.
+- Ist das gespeicherte WLAN nach dem Start 2 Minuten nicht erreichbar, startet die Einrichtung automatisch. Im Hintergrund versucht das Gerät weiter, sich mit dem alten WLAN zu verbinden.
+
+## Updates
+
+1. Das Gerät fragt beim Start, täglich gegen 03:30 Uhr und auf Knopfdruck nach dem neuesten GitHub-Release.
+2. Gibt es eine neuere Version, lädt es `firmware.bin` über HTTPS. Zertifikate werden geprüft.
+3. Größe und SHA-256-Prüfsumme müssen stimmen, sonst bleibt die alte Version aktiv.
+4. Die neue Version landet im zweiten App-Bereich des Flash-Speichers, dann startet das Gerät neu.
+
+**Kanäle:** „stabil“ (Standard) nimmt nur reguläre Releases, „beta“ auch Vorabversionen.
+
+**Rollback:** Geplant ist, dass sich eine neue Version erst nach einem Selbsttest (WLAN, Display, 60 Sekunden stabil) als gültig markiert. Sonst startet wieder die alte. Ob der Bootloader das unterstützt, ist noch zu prüfen.
+
+## Notfall-Flashen im Browser
+
+Die Seite dafür gibt es noch nicht. Der Link kommt mit dem ersten Release hierher.
+
+1. Computer mit Chrome oder Edge verwenden. Firefox, Safari und Handys eignen sich nicht.
+2. Display mit einem USB-**Datenkabel** anstecken. Reine Ladekabel funktionieren nicht.
+3. Flasher-Seite öffnen, auf „Installieren“ klicken und den seriellen Anschluss wählen.
+4. Fehlt der Anschluss, den CH340-Treiber installieren.
+5. Startet die Installation nicht, BOOT gedrückt halten, das Kabel neu einstecken und dann loslassen.
+
+## Gespeicherte Daten und Zurücksetzen
+
+WLAN-Daten, Geheimcode und Einstellungen liegen nur im NVS-Speicher des Geräts. Sie sind dort nicht verschlüsselt: Wer das Gerät in der Hand hat, kann sie auslesen.
+
+- **Nur WLAN löschen:** BOOT 5 Sekunden halten.
+- **Alles löschen:** im Web-Flasher neu installieren und dabei das Löschen des Geräts auswählen. Das vor dem Weitergeben tun.
+
+## Fehlersuche
+
+| Symptom | Mögliche Ursache | Lösung |
+|---|---|---|
+| QR-Code bleibt stehen | Falsches Passwort, 5-GHz-WLAN oder reines WPA3 | Einrichtung wiederholen, Router-Einstellungen prüfen (siehe [Netzwerk](#netzwerk)) |
+| App findet das Gerät nicht | Bluetooth aus, Berechtigung fehlt oder Namensfilter in der App | Bluetooth und Berechtigungen einschalten, Filter in den App-Einstellungen leeren |
+| Kein Wetter oder alter Zeitstempel | Kein Internet, Open-Meteo gestört oder kein Ort gewählt | Ort in der Weboberfläche prüfen, 30 Minuten warten |
+| `leon.local` nicht erreichbar | Handy in einem anderen Netz oder mDNS nicht unterstützt | Gleiches WLAN nutzen, IP-Adresse vom Info-Bildschirm eingeben |
+| Update hängt | WLAN schwach oder Download abgebrochen | 10 Minuten warten, dann neu einstecken; die alte Version sollte starten |
+| Display dunkel | Nachtmodus, Netzteil oder Kabel | Taste drücken, anderes Netzteil und Kabel probieren |
+| Startet immer wieder neu | Netzteil zu schwach oder Firmware defekt | Anderes Netzteil probieren, dann Notfall-Flashen |
+
+## Mitbauen
+
+Der Aufbau des Quellcodes steht in [`src/README.md`](../src/README.md), Änderungen im [Changelog](../CHANGELOG.md).
