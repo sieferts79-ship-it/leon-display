@@ -13,7 +13,7 @@ Für alle, die das Display betreuen, reparieren oder daran mitbauen.
 
 - **Nur 2,4 GHz.** Bei einem gemeinsamen WLAN-Namen für 2,4 und 5 GHz (Mesh, Band-Steering) klappt es meist trotzdem. Falls nicht, für die Einrichtung 5 GHz kurz abschalten oder ein 2,4-GHz-Gastnetz nutzen. In einem Gastnetz ist die Weboberfläche vom Heimnetz aus oft nicht erreichbar.
 - **WPA3:** Den Router auf WPA2 oder den gemischten Modus WPA2/WPA3 stellen, wenn die Verbindung mit reinem WPA3 scheitert.
-- **Eingehend:** Das Gerät ist nur im Heimnetz erreichbar, über `http://leon.local` (mDNS) und seine IP-Adresse. Am Router ist keine Portfreigabe nötig.
+- **Eingehend:** Das Gerät ist nur im Heimnetz erreichbar, über `http://leon.local` (mDNS) und seine IP-Adresse. Am Router ist keine Portfreigabe nötig. Die Seite hat keinen Login: Jeder im selben WLAN kann die Einstellungen ändern, WLAN-Daten zeigt sie nicht. Sind zwei Displays im selben Netz, heißt das zweite `leon-2.local`.
 
 Das Gerät ruft diese Server auf:
 

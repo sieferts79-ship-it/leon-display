@@ -37,9 +37,11 @@ Installiere auf dem Handy die App **ESP BLE Provisioning** (App Store oder Googl
 
 Dort stellst du ein:
 
-- Name und Farben
 - Ort für das Wetter
 - wann der Nachtmodus beginnt und endet
+- ob du Testversionen bekommst
+
+Dort kannst du auch sofort nach einem Update suchen.
 
 Klappt die Adresse nicht, nimm die Zahlenadresse vom Info-Bildschirm, zum Beispiel `http://192.168.1.50`.
 

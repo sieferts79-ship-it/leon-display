@@ -1,13 +1,13 @@
 # Firmware
 
-Fertig sind bisher `display/`, `input/`, `dev/` sowie WLAN-Einrichtung, Uhrzeit, Updates und Wetter in `net/`. `settings/` und `screens/` (Verbindung, Update, Uhr, Wetter, Info) sind angefangen. Der Rest ist geplant.
+Fertig sind bisher `display/`, `input/`, `dev/` sowie WLAN-Einrichtung, Uhrzeit, Updates und Wetter in `net/` und der Webserver in `web/`. `settings/` und `screens/` (Verbindung, Update, Uhr, Wetter, Info) sind angefangen. Der Rest ist geplant.
 
 | Ordner | Aufgabe |
 |---|---|
 | `display/` | Ansteuerung des LCD, Helligkeit, Nachtmodus, Schriften, Farbschemata |
 | `screens/` | Ein Modul je Bildschirm mit gemeinsamer Schnittstelle: Uhr, Wetter, Info |
-| `net/` | `wifi_prov` (Einrichtung per Bluetooth), `ota` (Updates), `weather` (Open-Meteo) |
-| `web/` | Webserver und Schnittstelle für die Einstellungen |
+| `net/` | `wifi_prov` (Einrichtung per Bluetooth), `ota` (Updates), `weather` und `places` (Open-Meteo), `http` (Abrufe) |
+| `web/` | Webserver und Schnittstelle für die Einstellungen, siehe [`web/README.md`](../web/README.md) |
 | `input/` | BOOT-Taste: kurz drücken und halten |
 | `dev/` | Testbefehle über die serielle Schnittstelle, nur in der Umgebung `dev` |
 | `settings/` | Einstellungen im NVS mit Standardwerten und Versionsnummer |

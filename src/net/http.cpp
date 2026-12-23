@@ -5,9 +5,20 @@
 namespace {
 constexpr int kMaxRedirects = 5;
 constexpr int kTimeoutMs = 15 * 1000;
+constexpr int kQueueMs = 20 * 1000;
+
+SemaphoreHandle_t connectionLock() {
+  static const SemaphoreHandle_t lock = xSemaphoreCreateMutex();
+  return lock;
+}
 }  // namespace
 
 namespace http {
+
+void ClientCloser::operator()(esp_http_client* client) const {
+  esp_http_client_cleanup(client);
+  xSemaphoreGive(connectionLock());
+}
 
 Client open(const char* url) {
   esp_http_client_config_t cfg = {};
@@ -17,8 +28,15 @@ Client open(const char* url) {
   cfg.crt_bundle_attach = esp_crt_bundle_attach;
   cfg.buffer_size = 4096;
   cfg.buffer_size_tx = 4096;  // GitHub redirects to very long signed addresses
+  if (xSemaphoreTake(connectionLock(), pdMS_TO_TICKS(kQueueMs)) != pdTRUE) {
+    Serial.println("[HTTP] another download is running");
+    return nullptr;
+  }
   Client client(esp_http_client_init(&cfg));
-  if (!client) return nullptr;
+  if (!client) {
+    xSemaphoreGive(connectionLock());
+    return nullptr;
+  }
 
   for (int hop = 0; hop <= kMaxRedirects; ++hop) {
     const esp_err_t err = esp_http_client_open(client.get(), 0);

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leon-Display</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #eef2f5; --card: #fff; --text: #14212b; --muted: #55656f; --line: #cdd6dc;
+    --accent: #00707f; --on-accent: #fff; --bad: #b3261e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0c1216; --card: #172027; --text: #eaf1f4; --muted: #9fb0b9; --line: #33424b;
+      --accent: #35d0e0; --on-accent: #06232a; --bad: #ff8a80;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.45 system-ui, sans-serif; }
+  main { max-width: 34rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+  h1 { font-size: 1.6rem; margin: 0 0 1rem; }
+  h2 { font-size: 1.15rem; margin: 0 0 .75rem; }
+  section > :last-child { margin-bottom: 0; }
+  section { background: var(--card); border-radius: 14px; padding: 1.1rem; margin-bottom: 1rem; }
+  p { margin: 0 0 .75rem; }
+  .muted { color: var(--muted); font-size: .92rem; }
+  label { display: block; }
+  .row { display: flex; gap: .6rem; align-items: end; }
+  .row > * { flex: 1; min-width: 0; }
+  .row > button { flex: none; }
+  .check { display: flex; gap: .7rem; align-items: center; min-height: 44px; }
+  .check input { width: 1.4rem; height: 1.4rem; flex: none; accent-color: var(--accent); }
+  input[type=text], input[type=time] {
+    width: 100%; min-height: 46px; margin-top: .25rem; padding: .5rem .7rem; font: inherit;
+    color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 9px;
+  }
+  button {
+    min-height: 46px; padding: .5rem 1.1rem; font: inherit; font-weight: 600; cursor: pointer;
+    border: 0; border-radius: 9px; background: var(--accent); color: var(--on-accent);
+  }
+  button:disabled { opacity: .55; cursor: default; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  ul { list-style: none; margin: .75rem 0 0; padding: 0; }
+  li button {
+    width: 100%; text-align: left; margin-bottom: .4rem; font-weight: 400;
+    background: var(--bg); color: var(--text); border: 1px solid var(--line);
+  }
+  li span { display: block; color: var(--muted); font-size: .88rem; }
+  .note { margin: .6rem 0 0; font-size: .95rem; color: var(--accent); }
+  .note:empty { margin: 0; }
+  .note.bad { color: var(--bad); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Leon-Display</h1>
+  <p id="offline" class="note bad" role="alert" hidden>Das Display antwortet nicht. Ist es eingesteckt und dein Handy im selben WLAN?</p>
+
+  <section>
+    <h2>Wetter</h2>
+    <p>Eingestellter Ort: <strong id="place">…</strong></p>
+    <form id="search" class="row">
+      <label>Anderer Ort<input type="text" id="query" minlength="2" maxlength="40" required autocomplete="off" enterkeyhint="search"></label>
+      <button>Suchen</button>
+    </form>
+    <ul id="hits"></ul>
+    <p id="placeNote" class="note" role="status"></p>
+  </section>
+
+  <section>
+    <h2>Nachtmodus</h2>
+    <p class="muted">Nachts ist das Display fast dunkel und zeigt nur die Uhrzeit. Ein Druck auf die Taste macht es 15 Sekunden hell.</p>
+    <label class="check"><input type="checkbox" id="night"> Nachtmodus an</label>
+    <div class="row">
+      <label>Von<input type="time" id="from" required></label>
+      <label>Bis<input type="time" id="to" required></label>
+    </div>
+    <p id="nightNote" class="note" role="status"></p>
+  </section>
+
+  <section>
+    <h2>Updates</h2>
+    <p>Installierte Version: <strong id="version">…</strong></p>
+    <p class="muted">Neue Versionen kommen nachts von allein. Du kannst auch gleich nachsehen. Gibt es eine, wird sie sofort installiert.</p>
+    <button id="check" type="button">Nach Update suchen</button>
+    <p id="updateNote" class="note" role="status"></p>
+    <label class="check"><input type="checkbox" id="beta"> Testversionen installieren (können Fehler haben)</label>
+    <p id="betaNote" class="note" role="status"></p>
+  </section>
+
+  <section>
+    <h2>Wünsche?</h2>
+    <p>Im <a href="https://github.com/sieferts79-ship-it/leon-display/blob/main/docs/ideen.md" target="_blank" rel="noopener">Ideenkatalog</a> steht, was das Display noch lernen könnte. Such dir etwas aus und schreib Stefan!</p>
+    <p class="muted">Wetterdaten: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)</p>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const toTime = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const toMinutes = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+let polling = false;
+
+function note(id, text, bad = false) {
+  $(id).textContent = text;
+  $(id).classList.toggle('bad', bad);
+}
+
+async function api(path, body) {
+  const options = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {};
+  options.signal = AbortSignal.timeout ? AbortSignal.timeout(25000) : undefined;
+  let response;
+  try {
+    response = await fetch(path, options);
+  } catch (error) {
+    $('offline').hidden = false;
+    throw error;
+  }
+  $('offline').hidden = true;
+  if (!response.ok) throw new Error(response.status);
+  return response.json();
+}
+
+function show(state) {
+  $('place').textContent = state.place;
+  $('version').textContent = state.version;
+  $('night').checked = state.night;
+  $('from').value = toTime(state.nightFrom);
+  $('to').value = toTime(state.nightTo);
+  $('from').disabled = $('to').disabled = !state.night;
+  $('beta').checked = state.beta;
+}
+
+async function save(change, noteId, text) {
+  try {
+    show(await api('/api/settings', change));
+    note(noteId, text);
+    return true;
+  } catch {
+    note(noteId, 'Das hat nicht geklappt. Probier es noch mal.', true);
+    return false;
+  }
+}
+
+$('search').addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = event.target.querySelector('button');
+  button.disabled = true;
+  $('hits').replaceChildren();
+  note('placeNote', 'Ich suche …');
+  try {
+    const hits = await api('/api/places?q=' + encodeURIComponent($('query').value.trim()));
+    note('placeNote', hits.length ? 'Tippe auf den richtigen Ort.' : 'Nichts gefunden. Stimmt die Schreibweise?', !hits.length);
+    for (const hit of hits) {
+      const item = document.createElement('li'), choice = document.createElement('button'), region = document.createElement('span');
+      region.textContent = hit.region;
+      choice.append(hit.name, region);
+      choice.type = 'button';
+      choice.onclick = async () => {
+        const place = { name: hit.name, lat: hit.lat, lon: hit.lon };
+        if (await save({ place }, 'placeNote', 'Gespeichert. Das Wetter kommt gleich.')) {
+          $('hits').replaceChildren();
+          $('query').value = '';
+        }
+      };
+      item.append(choice);
+      $('hits').append(item);
+    }
+  } catch {
+    note('placeNote', 'Die Suche hat nicht geklappt. Probier es gleich noch mal.', true);
+  }
+  button.disabled = false;
+});
+
+$('night').onchange = () => save({ night: $('night').checked }, 'nightNote', $('night').checked ? 'Nachtmodus ist an.' : 'Nachtmodus ist aus.');
+for (const id of ['from', 'to']) {
+  $(id).onchange = () => {
+    if (!$('from').value || !$('to').value) return;
+    if ($('from').value === $('to').value) return note('nightNote', 'Anfang und Ende dürfen nicht gleich sein.', true);
+    save({ nightFrom: toMinutes($('from').value), nightTo: toMinutes($('to').value) }, 'nightNote', 'Gespeichert.');
+  };
+}
+$('beta').onchange = () => save({ beta: $('beta').checked }, 'betaNote', $('beta').checked ? 'Du bekommst jetzt auch Testversionen.' : 'Du bekommst nur fertige Versionen.');
+
+async function followUpdate(before) {
+  polling = true;
+  $('check').disabled = true;
+  let restarting = false;
+  for (let i = 0; i < 200; ++i) {
+    await new Promise(done => setTimeout(done, 1500));
+    let state;
+    try {
+      state = await api('/api/state');
+    } catch {
+      if (restarting) $('offline').hidden = true;
+      continue;
+    }
+    const update = state.update;
+    if (state.version !== before) { show(state); note('updateNote', 'Fertig! Jetzt läuft ' + state.version + '.'); break; }
+    if (update.state === 'installing') { restarting = true; note('updateNote', update.version + ' wird installiert: ' + update.percent + ' %. Nicht ausstecken!'); }
+    else if (update.state === 'restarting') { restarting = true; note('updateNote', 'Das Display startet neu …'); }
+    else if (update.state === 'failed') { note('updateNote', 'Das Update hat nicht geklappt. Probier es später noch mal.', true); break; }
+    else if (update.state === 'current') { note('updateNote', 'Du hast schon die neueste Version.'); break; }
+  }
+  $('check').disabled = false;
+  polling = false;
+}
+
+$('check').onclick = async () => {
+  $('check').disabled = true;
+  note('updateNote', 'Ich sehe nach …');
+  try {
+    await api('/api/update', {});
+    followUpdate($('version').textContent);
+  } catch {
+    note('updateNote', 'Das hat nicht geklappt. Probier es noch mal.', true);
+    $('check').disabled = false;
+  }
+};
+
+api('/api/state').then(state => {
+  show(state);
+  if (['installing', 'restarting'].includes(state.update.state) && !polling) followUpdate(state.version);
+}).catch(() => { $('offline').hidden = false; });
+</script>
+</body>
+</html>

@@ -12,6 +12,7 @@
 #include "screens/page.h"
 #include "screens/update_screen.h"
 #include "settings/settings.h"
+#include "web/server.h"
 #ifdef DEV_CONSOLE
 #include "dev/console.h"
 #endif
@@ -169,6 +170,7 @@ void setup() {
 
 void loop() {
   button.update();
+  web_server::update();
 #ifdef DEV_CONSOLE
   dev_console::update(button);
 #endif

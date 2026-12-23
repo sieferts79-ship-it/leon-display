@@ -42,18 +42,19 @@ uint32_t revision(const PageContext&) { return uptimeSeconds() / kRefreshSeconds
 void draw(lgfx::LovyanGFX& gfx, const PageContext&, bool fullRedraw) {
   if (fullRedraw) gfx.fillScreen(TFT_BLACK);
   gfx.setTextDatum(textdatum_t::middle_left);
-  drawRow(gfx, 15, "Version", FW_VERSION);
+  drawRow(gfx, 13, "Version", FW_VERSION);
+  drawRow(gfx, 36, "Browser", "leon.local");
 
   const auto wifi = wifi_prov::status();
   const bool online = wifi.phase == wifi_prov::Phase::kConnected;
-  drawRow(gfx, 41, "Adresse", online ? wifi.ip : "WLAN weg");
+  drawRow(gfx, 59, "Adresse", online ? wifi.ip : "WLAN weg");
 
   char text[40] = "--";
   wifi_ap_record_t ap;
   if (online && esp_wifi_sta_get_ap_info(&ap) == ESP_OK) {
     snprintf(text, sizeof(text), "%s (%d dBm)", describeSignal(ap.rssi), ap.rssi);
   }
-  drawRow(gfx, 67, "Signal", text);
+  drawRow(gfx, 82, "Signal", text);
 
   const uint32_t up = uptimeSeconds();
   if (up >= 86400) {
@@ -61,15 +62,15 @@ void draw(lgfx::LovyanGFX& gfx, const PageContext&, bool fullRedraw) {
   } else {
     snprintf(text, sizeof(text), "%lu Std %lu Min", up / 3600, up / 60 % 60);
   }
-  drawRow(gfx, 93, "Läuft seit", text);
+  drawRow(gfx, 105, "Läuft seit", text);
 
   snprintf(text, sizeof(text), "%u KB frei", ESP.getFreeHeap() / 1024);
-  drawRow(gfx, 119, "Speicher", text);
+  drawRow(gfx, 128, "Speicher", text);
 
   gfx.setTextPadding(0);
   gfx.setTextDatum(textdatum_t::middle_center);
   gfx.setTextColor(TFT_CYAN, TFT_BLACK);
-  gfx.drawString("Wünsche? Schreib Stefan!", gfx.width() / 2, 152);
+  gfx.drawString("Wünsche? Schreib Stefan!", gfx.width() / 2, 156);
 }
 
 }  // namespace info_screen

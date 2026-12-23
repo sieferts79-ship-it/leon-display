@@ -11,11 +11,13 @@
 namespace http {
 
 struct ClientCloser {
-  void operator()(esp_http_client* client) const { esp_http_client_cleanup(client); }
+  void operator()(esp_http_client* client) const;
 };
 using Client = std::unique_ptr<esp_http_client, ClientCloser>;
 
 // Opens a GET request, follows redirects and leaves the client at the start of the body.
+// Only one client exists at a time, because each encrypted connection needs about 45 KB of
+// memory. Others wait until it is destroyed, so never hold two in one task.
 Client open(const char* url);
 
 // Lets ArduinoJson parse the response while it arrives.
