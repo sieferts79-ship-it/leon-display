@@ -45,7 +45,9 @@ An Open-Meteo gehen nur der Suchbegriff bzw. die Koordinaten des eingestellten O
 
 **Kanäle:** „stabil“ (Standard) nimmt nur reguläre Releases, „beta“ auch Vorabversionen.
 
-**Rollback:** Geplant ist, dass sich eine neue Version erst nach einem Selbsttest (WLAN, Display, 60 Sekunden stabil) als gültig markiert. Sonst startet wieder die alte. Der Bootloader ist dafür eingerichtet, der Ablauf ist noch nicht gebaut und getestet.
+**Rollback:** Eine neue Version gilt erst nach einem Selbsttest als bestätigt: Das Display läuft, und das WLAN ist 60 Sekunden am Stück verbunden. Stürzt sie vorher ab oder schafft sie den Test nicht in 10 Minuten, startet wieder die alte Version. Das gilt auch, wenn vor dem Ende des Selbsttests der Strom ausfällt. Eine Version, die dreimal scheitert, wird nicht noch einmal installiert.
+
+Der Rückfall nach einem Absturz ist am Board geprüft (`pio run -e broken`).
 
 ## Notfall-Flashen im Browser
 

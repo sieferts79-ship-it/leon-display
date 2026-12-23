@@ -371,8 +371,8 @@ void loadIdentity() {
   }
   strlcpy(shared.pop, pop.c_str(), sizeof(shared.pop));
 #ifdef DEV_CONSOLE
-  outageUntil = millis() + prefs.getUInt("outage", 0) * 1000;
-  prefs.remove("outage");
+  outageUntil = millis() + (prefs.isKey("outage") ? prefs.getUInt("outage") : 0) * 1000;
+  if (outageUntil > millis()) prefs.remove("outage");
 #endif
   prefs.end();
 }

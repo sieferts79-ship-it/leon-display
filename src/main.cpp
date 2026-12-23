@@ -2,8 +2,12 @@
 
 #include "display/lgfx_board.hpp"
 #include "input/button.h"
+#include "net/clock.h"
+#include "net/ota.h"
 #include "net/wifi_prov.h"
 #include "screens/connection_screen.h"
+#include "screens/update_screen.h"
+#include "settings/settings.h"
 #ifdef DEV_CONSOLE
 #include "dev/console.h"
 #endif
@@ -15,14 +19,16 @@ constexpr uint32_t kResetHoldMs = 5000;
 
 BoardDisplay lcd;
 Button button(board::kPinBoot);
-uint32_t drawnRevision = UINT32_MAX;
 int countdown = 0;
+
+enum class Screen { kNone, kReset, kUpdate, kWhatsNew, kConnection };
+Screen shown = Screen::kNone;
+uint32_t drawnRevision = 0;
 
 // Holding BOOT for 5 s forgets the WLAN, with a visible countdown to let go in time.
 bool handleResetGesture() {
   const uint32_t held = button.heldMs();
   if (held < kResetHintMs) {
-    if (countdown) drawnRevision = UINT32_MAX;  // cancelled: bring the screen back
     countdown = 0;
     return false;
   }
@@ -30,9 +36,39 @@ bool handleResetGesture() {
   const int seconds = (kResetHoldMs - held + 999) / 1000;
   if (seconds != countdown) {
     countdown = seconds;
+    shown = Screen::kReset;
     connection_screen::drawResetCountdown(lcd, seconds);
   }
   return true;
+}
+
+void drawCurrentScreen() {
+  const auto update = ota::status();
+  const auto wifi = wifi_prov::status();
+  Screen next = Screen::kConnection;
+  uint32_t revision = wifi.revision;
+  if (update.phase == ota::Phase::kInstalling || update.phase == ota::Phase::kRestarting) {
+    next = Screen::kUpdate;
+    revision = update.revision;
+  } else if (update.showWhatsNew) {
+    next = Screen::kWhatsNew;
+    revision = 0;
+  }
+  const bool changed = next != shown;
+  if (!changed && revision == drawnRevision) return;
+  shown = next;
+  drawnRevision = revision;
+  switch (next) {
+    case Screen::kUpdate:
+      update_screen::drawProgress(lcd, update, changed);
+      break;
+    case Screen::kWhatsNew:
+      update_screen::drawWhatsNew(lcd);
+      break;
+    default:
+      connection_screen::draw(lcd, wifi);
+      break;
+  }
 }
 
 }  // namespace
@@ -42,10 +78,18 @@ void setup() {
   Serial.printf("\n[SYS] Leon-Display %s, reset reason %d, free heap %u\n", FW_VERSION,
                 static_cast<int>(esp_reset_reason()), ESP.getFreeHeap());
   button.begin();
-  if (!lcd.init()) Serial.println("[SYS] display init failed");
+  const bool displayOk = lcd.init();
+  if (!displayOk) Serial.println("[SYS] display init failed");
   lcd.setRotation(1);
   lcd.setBrightness(200);
+  settings::begin();
   wifi_prov::begin();
+  net_clock::begin();
+  ota::begin(displayOk);
+#ifdef TEST_BROKEN_BOOT
+  delay(5000);
+  abort();  // rollback test only
+#endif
   enableLoopWDT();
 }
 
@@ -55,11 +99,8 @@ void loop() {
   dev_console::update();
 #endif
   if (!handleResetGesture()) {
-    const auto status = wifi_prov::status();
-    if (status.revision != drawnRevision) {
-      drawnRevision = status.revision;
-      connection_screen::draw(lcd, status);
-    }
+    if (button.shortPressed() && shown == Screen::kWhatsNew) ota::dismissWhatsNew();
+    drawCurrentScreen();
   }
   delay(10);
 }

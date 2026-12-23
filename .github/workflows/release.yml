@@ -1,0 +1,44 @@
+# A pushed tag v* builds the firmware and publishes it as a GitHub release.
+# Tags with a suffix (v1.2.0-beta.1) become pre-releases for the beta channel.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the version comes from the tag
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+      - run: pip install platformio==6.2.0
+      - run: pio run -e leon
+      - name: Collect files
+        run: |
+          mkdir out
+          cp .pio/build/leon/firmware.bin out/firmware.bin
+          cp .pio/build/leon/firmware.factory.bin out/factory.bin
+          (cd out && sha256sum firmware.bin > firmware.bin.sha256)
+          grep -aq "$GITHUB_REF_NAME" out/firmware.bin
+          ls -l out
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python tools/release_notes.py "$GITHUB_REF_NAME" > notes.md
+          flags=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" out/* --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md "${flags[@]}"
