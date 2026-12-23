@@ -1,17 +1,19 @@
 # Hardware
 
-> **Noch nichts am Board geprüft.** „Vermutet“ stammt aus Verkäuferangaben oder von ähnlichen Boards. Ein Wert gilt erst, wenn in der Spalte „Geprüft“ steht, wie er bestimmt wurde.
+> **Teilweise geprüft (23.12.2026, Board 1).** „Vermutet“ stammt aus Verkäuferangaben oder von ähnlichen Boards. Ein Wert gilt erst, wenn in der Spalte „Geprüft“ steht, wie er bestimmt wurde.
 
 ## Board
 
 | Merkmal | Wert | Geprüft |
 |---|---|---|
 | Hersteller | diymore, ESP32-Entwicklungsboard mit LCD | – |
-| ESP32-Variante und Modul | offen | – |
-| Flash | vermutet 4 MB | – |
-| PSRAM | offen | – |
-| USB | USB-C mit CH340 als USB-Seriell-Wandler (Angabe) | – |
-| Taster | vermutet BOOT (GPIO0) und EN | – |
+| ESP32-Variante | ESP32-D0WD-V3, Revision 3.1, 2 Kerne, 240 MHz | `esptool` |
+| Modul | offen, Aufdruck ablesen | – |
+| Flash | 4 MB | `esptool` |
+| PSRAM | keiner | Startmeldung der Originalfirmware |
+| Sperren | keine Flash-Verschlüsselung, kein Secure Boot | `espefuse` |
+| USB | USB-C mit CH340 als USB-Seriell-Wandler, 115200 Baud verwenden (ab 230400 traten Lesefehler auf) | Windows, `esptool` |
+| Taster | BOOT (GPIO0), dazu vermutlich EN | BOOT: Testprogramm am Board |
 | Abmessungen | offen, für das Gehäuse nachmessen | – |
 
 ## Display
@@ -19,21 +21,21 @@
 | Merkmal | Wert | Geprüft |
 |---|---|---|
 | Diagonale | 1,96" laut Angabe, nachmessen | – |
-| Controller | vermutet ST7789 | – |
-| Auflösung und Ausrichtung | offen | – |
-| Hintergrundlicht per PWM dimmbar | offen, nötig für den Nachtmodus | – |
+| Controller | ST7789 | Testprogramm am Board |
+| Auflösung und Ausrichtung | 170 × 320, Versatz 35 Pixel. Im Querformat (`setRotation(1)`) sitzt USB-C rechts | Testprogramm am Board |
+| Hintergrundlicht per PWM dimmbar | ja, 5 kHz, von 100 % bis 1 % ohne Flackern | Testprogramm am Board |
 
 ## Pinbelegung
 
 | Signal | GPIO | Geprüft |
 |---|---|---|
-| MOSI | offen | – |
-| SCLK | offen | – |
-| CS | offen | – |
-| DC | offen | – |
-| RST | offen | – |
-| Hintergrundlicht | offen | – |
-| BOOT-Taste | vermutet 0 | – |
+| MOSI | 23 | Testprogramm am Board |
+| SCLK | 18 | Testprogramm am Board |
+| CS | 15 | aus der Originalfirmware gelesen |
+| DC | 2 | aus der Originalfirmware gelesen |
+| RST | 4 | aus der Originalfirmware gelesen |
+| Hintergrundlicht | 32 | Testprogramm am Board |
+| BOOT-Taste | 0 | Testprogramm am Board |
 
 ## Freie Pins für Erweiterungen
 
@@ -43,4 +45,4 @@ Offen. Gesucht sind Pins für I²C (Sensoren), WS2812, Touch-Flächen und weiter
 
 1. Board anstecken und Chip, Flash und PSRAM mit `esptool` auslesen.
 2. Aufdrucke auf Modul und Platine ablesen.
-3. Testprogramm mit Farbflächen, Text und Dimmung flashen und das Bild vergleichen.
+3. Testprogramm `hwtest` (Farbflächen, Text, Dimmung) flashen und das Bild vergleichen: `pio run -e hwtest -t upload`
