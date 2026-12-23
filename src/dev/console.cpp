@@ -6,12 +6,15 @@
 #include <esp_wifi.h>
 #include <sys/time.h>
 
+#include "display/night_mode.h"
 #include "display/umlaut_font.h"
+#include "input/button.h"
 #include "net/clock.h"
 #include "net/ota.h"
 #include "net/version.h"
 #include "net/weather.h"
 #include "net/wifi_prov.h"
+#include "screens/clock_screen.h"
 #include "screens/page.h"
 #include "screens/weather_icon.h"
 #include "settings/settings.h"
@@ -69,6 +72,21 @@ void testTimezone() {
   Serial.printf("[DEV] timezone tests: %d of %u failed\n", failed, sizeof(cases) / sizeof(cases[0]));
 }
 
+void testNightWindow() {
+  struct Case {
+    int minute, from, to;
+    bool night;
+  };
+  static const Case cases[] = {
+      {1259, 1260, 390, false}, {1260, 1260, 390, true}, {0, 1260, 390, true},     {389, 1260, 390, true},
+      {390, 1260, 390, false},  {720, 1260, 390, false}, {60, 30, 90, true},       {90, 30, 90, false},
+      {20, 30, 90, false},      {600, 600, 600, false},
+  };
+  int failed = 0;
+  for (const Case& c : cases) failed += night_mode::inWindow(c.minute, c.from, c.to) != c.night;
+  Serial.printf("[DEV] night window tests: %d of %u failed\n", failed, sizeof(cases) / sizeof(cases[0]));
+}
+
 void drawAllIcons(lgfx::LovyanGFX& gfx) {
   static const uint8_t codes[] = {0, 2, 3, 45, 61, 73, 95};
   gfx.fillScreen(TFT_BLACK);
@@ -100,6 +118,10 @@ void screenshot(const String& name) {
   }
   bool found = name == "icons";
   if (found) drawAllIcons(canvas);
+  if (name == "night") {
+    clock_screen::drawNight(canvas, pages::context(), true);
+    found = true;
+  }
   for (int i = 0; i < pages::count(); ++i) {
     if (name != pages::at(i).name) continue;
     pages::at(i).draw(canvas, pages::context(), true);
@@ -130,7 +152,7 @@ void setPlace(const String& text) {
   if (sscanf(text.c_str(), "%f %f %39[^\n]", &next.latitude, &next.longitude, next.place) == 3) settings::set(next);
 }
 
-void execute(const String& command) {
+void execute(const String& command, Button& button) {
   if (command == "status") {
     const auto s = wifi_prov::status();
     Serial.printf("[DEV] phase %d, step %d, stored %d, ip %s, uptime %lu s, heap %u, lowest %u, largest %u\n",
@@ -150,6 +172,12 @@ void execute(const String& command) {
     ota::bootOtherSlot();
   } else if (command == "test-version") {
     testVersions();
+  } else if (command == "restart") {
+    esp_restart();  // keeps the time, like after an update
+  } else if (command == "press") {
+    button.simulatePress();
+  } else if (command == "test-night") {
+    testNightWindow();
   } else if (command == "test-timezone") {
     testTimezone();
   } else if (command.startsWith("set-time ")) {
@@ -169,8 +197,8 @@ void execute(const String& command) {
     Serial.printf("[DEV] channel %s\n", next.betaChannel ? "beta" : "stable");
   } else {
     Serial.println("[DEV] commands: status, wifi-reset, outage <seconds>, wifi-drop, ota-check, channel beta|stable, boot-other, test-version, "
-                   "test-timezone, set-time <utc seconds>, "
-                   "screenshot <page>|icons, place <lat> <lon> <name>, weather-fail on|off");
+                   "test-timezone, test-night, restart, press, set-time <utc seconds>, "
+                   "screenshot <page>|icons|night, place <lat> <lon> <name>, weather-fail on|off");
   }
 }
 
@@ -178,12 +206,12 @@ void execute(const String& command) {
 
 namespace dev_console {
 
-void update() {
+void update(Button& button) {
   static String input;
   while (Serial.available()) {
     const char c = Serial.read();
     if (c == '\n' || c == '\r') {
-      if (input.length()) execute(input);
+      if (input.length()) execute(input, button);
       input = "";
     } else if (input.length() < 80) {
       input += c;

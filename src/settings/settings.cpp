@@ -24,6 +24,9 @@ void begin() {
     current.latitude = prefs.getFloat("lat");
     current.longitude = prefs.getFloat("lon");
   }
+  if (prefs.isKey("night")) current.nightMode = prefs.getBool("night");
+  if (prefs.isKey("nightFrom")) current.nightFrom = prefs.getUShort("nightFrom");
+  if (prefs.isKey("nightTo")) current.nightTo = prefs.getUShort("nightTo");
   prefs.end();
 }
 
@@ -43,6 +46,9 @@ void set(const Settings& next) {
   prefs.putString("place", next.place);
   prefs.putFloat("lat", next.latitude);
   prefs.putFloat("lon", next.longitude);
+  prefs.putBool("night", next.nightMode);
+  prefs.putUShort("nightFrom", next.nightFrom);
+  prefs.putUShort("nightTo", next.nightTo);
   prefs.end();
   xSemaphoreGive(lock);
 }

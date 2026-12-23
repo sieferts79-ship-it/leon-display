@@ -1,6 +1,7 @@
 #include "net/clock.h"
 #include "net/wifi_prov.h"
 #include "screens/clock_screen.h"
+#include "screens/info_screen.h"
 #include "screens/page.h"
 #include "screens/weather_screen.h"
 
@@ -8,6 +9,7 @@ namespace {
 const Page kPages[] = {
     {"clock", clock_screen::revision, clock_screen::draw},
     {"weather", weather_screen::revision, weather_screen::draw},
+    {"info", info_screen::revision, info_screen::draw},
 };
 }  // namespace
 

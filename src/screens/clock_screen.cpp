@@ -59,4 +59,14 @@ void draw(lgfx::LovyanGFX& gfx, const PageContext& c, bool fullRedraw) {
   gfx.setTextPadding(0);
 }
 
+void drawNight(lgfx::LovyanGFX& gfx, const PageContext& c, bool fullRedraw) {
+  char text[12];
+  snprintf(text, sizeof(text), "%02d:%02d", c.now.tm_hour, c.now.tm_min);
+  if (fullRedraw) gfx.fillScreen(TFT_BLACK);
+  gfx.setTextDatum(textdatum_t::middle_center);
+  gfx.setFont(&fonts::Font8);
+  gfx.setTextColor(TFT_ORANGE, TFT_BLACK);
+  gfx.drawString(text, gfx.width() / 2, gfx.height() / 2);
+}
+
 }  // namespace clock_screen

@@ -50,6 +50,12 @@ An Open-Meteo gehen nur der Suchbegriff bzw. die Koordinaten des eingestellten O
 - Oben rechts steht der Zeitpunkt des letzten Abrufs. Ab einer Stunde wird er orange.
 - Die Temperatur auf der Uhr verschwindet, wenn sie älter als 2 Stunden ist.
 
+## Nachtmodus
+
+- Von 21:00 bis 06:30 Uhr ist das Display stark gedimmt und zeigt nur die Uhrzeit. Der erste Tastendruck macht es hell, 15 Sekunden nach dem letzten Druck wird es wieder dunkel.
+- Direkt nach dem Einstecken und nach der WLAN-Einrichtung bleibt es ebenfalls 15 Sekunden hell. Der QR-Code ist nie gedimmt.
+- Kommt nachts ein Update, bleibt das Display dunkel. „Neu in …“ erscheint erst am Morgen oder nach einem Tastendruck.
+
 ## Updates
 
 1. Das Gerät fragt beim Start, täglich gegen 03:30 Uhr und auf Knopfdruck nach dem neuesten GitHub-Release.

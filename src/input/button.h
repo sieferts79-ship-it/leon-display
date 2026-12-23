@@ -13,6 +13,9 @@ class Button {
   bool shortPressed();
   // How long the button has been held, 0 when released.
   uint32_t heldMs() const;
+#ifdef DEV_CONSOLE
+  void simulatePress() { short_ = true; }
+#endif
 
  private:
   static constexpr uint32_t kDebounceMs = 30;

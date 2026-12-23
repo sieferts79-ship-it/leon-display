@@ -12,5 +12,7 @@ Versionen folgen dem Muster `vHAUPT.NEBEN.FEHLER`, zum Beispiel `v1.2.0`.
 - Uhr mit Wochentag und Datum als Startbildschirm, läuft bei WLAN-Ausfall weiter
 - Wetter von Open-Meteo als zweiter Bildschirm: jetzt, heute und morgen, voreingestellt für Berlin
 - Aktuelle Temperatur auf der Uhr
+- Info-Bildschirm mit Version, Adresse, WLAN-Signal, Laufzeit und freiem Speicher
+- Nachtmodus von 21:00 bis 06:30 Uhr: stark gedimmt und nur die Uhrzeit, ein Tastendruck macht 15 Sekunden hell
 - Kurzer Druck auf die Taste wechselt den Bildschirm
 - Uhrzeit wird direkt nach jeder WLAN-Verbindung abgeglichen

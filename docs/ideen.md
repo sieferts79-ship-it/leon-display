@@ -11,6 +11,7 @@ Kreuz an, was du willst. Nichts davon ist schon eingebaut.
 | | Idee | Was es macht | Aufwand |
 |---|---|---|---|
 | ☐ | 📚 **Stundenplan** | Zeigt abends die Fächer von morgen. | ⭐⭐ |
+| ☐ | ⏳ **Countdown** | Zählt die Tage bis zum Geburtstag, zu den Ferien oder zu Weihnachten. | ⭐ |
 | ☐ | 🎒 **Erinnerungen** | „Dienstag: Sportsachen!“ | ⭐ |
 | ☐ | 🏖️ **Schulferien** | Zählt automatisch bis zu den nächsten Ferien in deinem Bundesland. Klappt nur, wenn es eine freie Datenquelle gibt. | ⭐⭐ |
 | ☐ | 🖨️ **Druckerstatus** | Fortschritt, Restzeit und „Druck fertig“ vom FlashForge Adventurer 5M Pro. Am Drucker muss der LAN-Modus an sein. | ⭐⭐⭐ |

@@ -27,7 +27,7 @@ Installiere auf dem Handy die App **ESP BLE Provisioning** (App Store oder Googl
 
 | So drückst du | Das passiert |
 |---|---|
-| Kurz | Nächster Bildschirm: Uhr → Wetter → Countdown → Info |
+| Kurz | Nächster Bildschirm: Uhr → Wetter → Info |
 | Kurz, im Nachtmodus | Display wird 15 Sekunden hell |
 | 5 Sekunden halten | WLAN wird gelöscht und neu eingerichtet. Ein Countdown warnt dich vorher; lass los, um abzubrechen. |
 
@@ -39,7 +39,6 @@ Dort stellst du ein:
 
 - Name und Farben
 - Ort für das Wetter
-- bis zu drei Countdowns
 - wann der Nachtmodus beginnt und endet
 
 Klappt die Adresse nicht, nimm die Zahlenadresse vom Info-Bildschirm, zum Beispiel `http://192.168.1.50`.
