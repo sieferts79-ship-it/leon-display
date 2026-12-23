@@ -2,9 +2,12 @@
 .pio/
 build/
 managed_components/
+# generated in the project root when the ESP-IDF libraries are rebuilt
+/.dummy/
+/CMakeLists.txt
+/dependencies.lock
 sdkconfig
 sdkconfig.*
-!sdkconfig.defaults
 *.bin
 *.elf
 *.map

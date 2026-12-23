@@ -37,6 +37,10 @@
 | Hintergrundlicht | 32 | Testprogramm am Board |
 | BOOT-Taste | 0 | Testprogramm am Board |
 
+## Speicheraufteilung
+
+Zwei gleich große App-Bereiche mit je 1984 KB für Updates mit Rückfall, dazu 20 KB für Einstellungen und 64 KB für Absturzberichte (`partitions.csv`). Diese Aufteilung lässt sich nur per USB ändern, nicht per Update aus der Ferne.
+
 ## Freie Pins für Erweiterungen
 
 Offen. Gesucht sind Pins für I²C (Sensoren), WS2812, Touch-Flächen und weitere Tasten.

@@ -31,7 +31,10 @@ An Open-Meteo gehen nur der Suchbegriff bzw. die Koordinaten des eingestellten O
 
 - Ohne gespeichertes WLAN startet die Einrichtung über Bluetooth LE für die App „ESP BLE Provisioning“ von Espressif.
 - Das Gerät heißt `LEON_` plus die letzten vier Stellen seiner MAC-Adresse. Der QR-Code enthält Namen und Geheimcode (PoP). Den Code erzeugt jedes Gerät beim ersten Start zufällig selbst.
-- Ist das gespeicherte WLAN nach dem Start 2 Minuten nicht erreichbar, startet die Einrichtung automatisch. Im Hintergrund versucht das Gerät weiter, sich mit dem alten WLAN zu verbinden.
+- Ist das gespeicherte WLAN nach dem Start 2 Minuten nicht erreichbar, startet die Einrichtung automatisch. Im Hintergrund versucht das Gerät etwa alle 30 Sekunden, sich mit dem alten WLAN zu verbinden, solange kein Handy verbunden ist.
+- Neue WLAN-Daten ersetzen die alten erst, wenn die Verbindung damit geklappt hat. Ein Tippfehler im Passwort löscht das alte WLAN also nicht.
+- Fällt das WLAN im laufenden Betrieb aus, verbindet sich das Gerät von allein wieder. Die Einrichtung startet dann erst nach einem Neustart.
+- Nach der Einrichtung schaltet das Gerät Bluetooth ab und gibt den Speicher frei.
 
 ## Updates
 
@@ -42,7 +45,7 @@ An Open-Meteo gehen nur der Suchbegriff bzw. die Koordinaten des eingestellten O
 
 **Kanäle:** „stabil“ (Standard) nimmt nur reguläre Releases, „beta“ auch Vorabversionen.
 
-**Rollback:** Geplant ist, dass sich eine neue Version erst nach einem Selbsttest (WLAN, Display, 60 Sekunden stabil) als gültig markiert. Sonst startet wieder die alte. Ob der Bootloader das unterstützt, ist noch zu prüfen.
+**Rollback:** Geplant ist, dass sich eine neue Version erst nach einem Selbsttest (WLAN, Display, 60 Sekunden stabil) als gültig markiert. Sonst startet wieder die alte. Der Bootloader ist dafür eingerichtet, der Ablauf ist noch nicht gebaut und getestet.
 
 ## Notfall-Flashen im Browser
 

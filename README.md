@@ -2,7 +2,7 @@
 
 Ein Nachttisch-Display auf einem ESP32-Board mit kleinem LCD: Uhr, Wetter, Countdown und Nachtmodus. Eingerichtet wird es per Handy (Bluetooth), eingestellt im Browser, und Updates holt es sich selbst über GitHub Releases. Es braucht kein Cloud-Konto und keinen API-Schlüssel.
 
-> **Stand:** im Aufbau, noch keine Firmware. Die Dokumente beschreiben den geplanten Funktionsumfang von Version 1. Nächster Schritt: das Display mit dem Testprogramm prüfen ([docs/hardware.md](docs/hardware.md)).
+> **Stand:** im Aufbau. Die Firmware kann bisher die WLAN-Einrichtung. Die Dokumente beschreiben den geplanten Funktionsumfang von Version 1. Als Nächstes kommen Updates aus der Ferne.
 
 ## Dokumentation
 
@@ -25,11 +25,13 @@ Ein Nachttisch-Display auf einem ESP32-Board mit kleinem LCD: Uhr, Wetter, Count
 
 ## Bauen
 
-PlatformIO mit Arduino-ESP32 3.3.13 (Plattform pioarduino). Unter Windows in PowerShell bauen, Git Bash wird nicht unterstützt. Bisher gibt es nur das Testprogramm für das Display:
+PlatformIO mit Arduino-ESP32 3.3.13 (Plattform pioarduino). Unter Windows in PowerShell bauen, Git Bash wird nicht unterstützt. Der erste Build übersetzt auch die ESP-IDF-Bibliotheken und dauert deshalb länger.
 
-```
-pio run -e hwtest -t upload
-```
+| Befehl | Wofür |
+|---|---|
+| `pio run -e leon -t upload` | Firmware für das Gerät |
+| `pio run -e dev -t upload` | Firmware mit Testbefehlen über die serielle Schnittstelle |
+| `pio run -e hwtest -t upload` | Test für Display und Hintergrundlicht |
 
 ## Datenschutz
 

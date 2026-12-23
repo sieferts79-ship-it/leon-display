@@ -1,6 +1,6 @@
 # Firmware
 
-Noch kein Code. Geplante Module:
+Fertig sind bisher `display/`, `input/`, `dev/` und die WLAN-Einrichtung in `net/`. Der Rest ist geplant.
 
 | Ordner | Aufgabe |
 |---|---|
@@ -8,6 +8,8 @@ Noch kein Code. Geplante Module:
 | `screens/` | Ein Modul je Bildschirm mit gemeinsamer Schnittstelle: Uhr, Wetter, Countdown, Info |
 | `net/` | `wifi_prov` (Einrichtung per Bluetooth), `ota` (Updates), `weather` (Open-Meteo) |
 | `web/` | Webserver und Schnittstelle für die Einstellungen |
+| `input/` | BOOT-Taste: kurz drücken und halten |
+| `dev/` | Testbefehle über die serielle Schnittstelle, nur in der Umgebung `dev` |
 | `settings/` | Einstellungen im NVS mit Standardwerten und Versionsnummer |
 
 Neue Funktionen kommen als eigenes Modul dazu und lassen sich in der Weboberfläche ein- und ausschalten.
