@@ -27,6 +27,11 @@ uint32_t drawnRevision = 0;
 
 // Holding BOOT for 5 s forgets the WLAN, with a visible countdown to let go in time.
 bool handleResetGesture() {
+  const auto update = ota::status().phase;
+  if (update == ota::Phase::kInstalling || update == ota::Phase::kRestarting) {
+    countdown = 0;
+    return false;
+  }
   const uint32_t held = button.heldMs();
   if (held < kResetHintMs) {
     countdown = 0;

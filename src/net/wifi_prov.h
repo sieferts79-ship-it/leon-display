@@ -26,6 +26,7 @@ struct Status {
   Phase phase;
   SetupStep step;
   bool hasStoredNetwork;
+  bool phoneConnected;  // the QR code works only while no phone is connected
   char ssid[33];
   char ip[16];
   char deviceName[12];  // "LEON_xxxx"

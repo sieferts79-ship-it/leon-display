@@ -33,6 +33,7 @@ An Open-Meteo gehen nur der Suchbegriff bzw. die Koordinaten des eingestellten O
 - Das Gerät heißt `LEON_` plus die letzten vier Stellen seiner MAC-Adresse. Der QR-Code enthält Namen und Geheimcode (PoP). Den Code erzeugt jedes Gerät beim ersten Start zufällig selbst.
 - Ist das gespeicherte WLAN nach dem Start 2 Minuten nicht erreichbar, startet die Einrichtung automatisch. Im Hintergrund versucht das Gerät etwa alle 30 Sekunden, sich mit dem alten WLAN zu verbinden, solange kein Handy verbunden ist.
 - Neue WLAN-Daten ersetzen die alten erst, wenn die Verbindung damit geklappt hat. Ein Tippfehler im Passwort löscht das alte WLAN also nicht.
+- Es kann immer nur ein Handy verbunden sein. Nach einem Fehlversuch trennt das Gerät die Verbindung nach 10 Sekunden, ein untätiges Handy nach 5 Minuten. Erst danach lässt sich der QR-Code wieder scannen.
 - Fällt das WLAN im laufenden Betrieb aus, verbindet sich das Gerät von allein wieder. Die Einrichtung startet dann erst nach einem Neustart.
 - Nach der Einrichtung schaltet das Gerät Bluetooth ab und gibt den Speicher frei.
 

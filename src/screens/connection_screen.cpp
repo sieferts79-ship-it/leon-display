@@ -27,6 +27,15 @@ void drawMessage(BoardDisplay& lcd, int color, const char* title, const char* li
   line(lcd, kTextFont, TFT_LIGHTGREY, x, 122, line2);
 }
 
+const char* failureText(SetupStep step) {
+  switch (step) {
+    case SetupStep::kWrongPassword: return "Passwort falsch";
+    case SetupStep::kNotFound: return "Nicht gefunden";
+    case SetupStep::kFailed: return "Ging nicht";
+    default: return nullptr;
+  }
+}
+
 void drawQrCode(BoardDisplay& lcd, const wifi_prov::Status& status) {
   char payload[96];
   snprintf(payload, sizeof(payload), "{\"ver\":\"v1\",\"name\":\"%s\",\"pop\":\"%s\",\"transport\":\"ble\"}",
@@ -38,10 +47,7 @@ void drawQrCode(BoardDisplay& lcd, const wifi_prov::Status& status) {
   lcd.setTextDatum(textdatum_t::top_left);
   const int x = size + 8;
   const char* title = status.hasStoredNetwork ? "WLAN fehlt" : "WLAN-Start";
-  const char* hint = nullptr;
-  if (status.step == SetupStep::kWrongPassword) hint = "Passwort falsch";
-  if (status.step == SetupStep::kNotFound) hint = "Nicht gefunden";
-  if (status.step == SetupStep::kFailed) hint = "Ging nicht";
+  const char* hint = failureText(status.step);
   line(lcd, kBoldFont, hint ? TFT_RED : TFT_ORANGE, x, 6, hint ? hint : title);
   line(lcd, kTextFont, TFT_WHITE, x, 32, "Scanne mich");
   line(lcd, kTextFont, TFT_WHITE, x, 52, "mit der App");
@@ -66,6 +72,10 @@ void drawSetup(BoardDisplay& lcd, const wifi_prov::Status& status) {
       drawMessage(lcd, TFT_GREEN, "Geschafft!", "Das WLAN ist eingerichtet", "");
       break;
     default:
+      if (status.phoneConnected && failureText(status.step)) {
+        drawMessage(lcd, TFT_RED, failureText(status.step), "Gleich kommt der QR-Code wieder", "Dann noch mal scannen");
+        break;
+      }
       drawQrCode(lcd, status);
       break;
   }

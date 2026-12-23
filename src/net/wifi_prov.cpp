@@ -19,6 +19,9 @@
 // ourselves as soon as the WLAN is up.
 bool btInUse(void) { return true; }
 
+// From NimBLE's host/ble_gap.h, which the Arduino build does not put on the include path.
+extern "C" int ble_gap_terminate(uint16_t conn_handle, uint8_t hci_reason);
+
 namespace {
 
 constexpr char kHostname[] = "leon";
@@ -28,6 +31,10 @@ constexpr uint32_t kRetryDelayMs = 3 * 1000;
 constexpr uint32_t kBackgroundRetryMs = 30 * 1000;
 constexpr uint32_t kTestTimeoutMs = 45 * 1000;
 constexpr uint32_t kSetupEndTimeoutMs = 40 * 1000;
+// The app needs a few seconds to read the failure before we hang up.
+constexpr uint32_t kHangUpAfterFailureMs = 10 * 1000;
+constexpr uint32_t kPhoneIdleMs = 5 * 60 * 1000;
+constexpr uint8_t kRemoteUserTerminated = 0x13;  // HCI reason for a normal hang-up
 
 constexpr EventBits_t kGotIp = BIT0;
 constexpr EventBits_t kDisconnected = BIT1;
@@ -49,6 +56,7 @@ wifi_prov::Status shared = {};
 // Written by the event loop before it sets the matching bit, read by the task after it.
 WifiCredentials received = {};
 volatile uint8_t disconnectReason = 0;
+volatile uint16_t phoneHandle = 0;
 char eventIp[16] = "";
 
 // Owned by the task.
@@ -57,6 +65,7 @@ bool hasStored = false;
 bool attemptRunning = false;
 uint32_t attemptAt = 0;  // start of the running attempt, or time of the next one
 bool phoneConnected = false;
+uint32_t hangUpAt = 0;
 bool testing = false;
 bool setupSucceeded = false;
 uint32_t testStartedAt = 0;
@@ -100,7 +109,10 @@ void onWifiEvent(void*, esp_event_base_t base, int32_t id, void* data) {
 
 void onSetupEvent(void*, esp_event_base_t base, int32_t id, void* data) {
   if (base == PROTOCOMM_TRANSPORT_BLE_EVENT) {
-    if (id == PROTOCOMM_TRANSPORT_BLE_CONNECTED) xEventGroupSetBits(events, kPhoneOn);
+    if (id == PROTOCOMM_TRANSPORT_BLE_CONNECTED) {
+      phoneHandle = static_cast<protocomm_ble_event_t*>(data)->conn_handle;
+      xEventGroupSetBits(events, kPhoneOn);
+    }
     if (id == PROTOCOMM_TRANSPORT_BLE_DISCONNECTED) xEventGroupSetBits(events, kPhoneOff);
     return;
   }
@@ -214,6 +226,7 @@ void startSetup() {
   updateStatus([](wifi_prov::Status& s) {
     s.phase = Phase::kSetup;
     s.step = SetupStep::kWaiting;
+    s.phoneConnected = false;
   });
   Serial.printf("[WIFI] setup active as %s, free heap %u, lowest %u\n", st.deviceName, ESP.getFreeHeap(),
                 ESP.getMinFreeHeap());
@@ -238,6 +251,7 @@ void finishSetup() {
 void failTest(SetupStep step) {
   if (network_prov_mgr_reset_wifi_sm_state_on_failure() != ESP_OK) return;
   testing = false;
+  hangUpAt = millis() + kHangUpAfterFailureMs;
   attemptAt = millis() + kBackgroundRetryMs;
   Serial.printf("[WIFI] new network failed (reason %u)\n", disconnectReason);
   setStep(step);
@@ -262,6 +276,8 @@ void runSetup(EventBits_t bits) {
     // A background attempt would block the phone's network scan, and its late failure
     // would be mistaken for a failure of the new credentials.
     phoneConnected = true;
+    hangUpAt = millis() + kPhoneIdleMs;
+    updateStatus([](wifi_prov::Status& s) { s.phoneConnected = true; });
     if (attemptRunning) stopAttempt(kBackgroundRetryMs);
     if (!testing && !setupSucceeded) setStep(SetupStep::kPhoneConnected);
     Serial.printf("[WIFI] phone connected, free heap %u\n", ESP.getFreeHeap());
@@ -289,6 +305,7 @@ void runSetup(EventBits_t bits) {
   }
   if (bits & kPhoneOff) {
     phoneConnected = false;
+    updateStatus([](wifi_prov::Status& s) { s.phoneConnected = false; });
     attemptAt = millis() + kRetryDelayMs;
     if (wifi_prov::status().step == SetupStep::kPhoneConnected) setStep(SetupStep::kWaiting);
     Serial.println("[WIFI] phone disconnected");
@@ -300,6 +317,13 @@ void runSetup(EventBits_t bits) {
     return;
   }
   if (testing) return;
+  if (phoneConnected && due(hangUpAt)) {
+    // Phones often keep the link open after a failure or in the background. We accept
+    // one connection only, so nobody could scan the code again until it is closed.
+    hangUpAt = millis() + kHangUpAfterFailureMs;
+    const int rc = ble_gap_terminate(phoneHandle, kRemoteUserTerminated);
+    Serial.printf("[WIFI] hanging up on the phone (%d)\n", rc);
+  }
   if (attemptRunning && (bits & kGotIp)) {
     Serial.println("[WIFI] stored network is back");
     finishSetup();
