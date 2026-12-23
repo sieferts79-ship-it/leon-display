@@ -37,6 +37,12 @@ An Open-Meteo gehen nur der Suchbegriff bzw. die Koordinaten des eingestellten O
 - Fällt das WLAN im laufenden Betrieb aus, verbindet sich das Gerät von allein wieder. Die Einrichtung startet dann erst nach einem Neustart.
 - Nach der Einrichtung schaltet das Gerät Bluetooth ab und gibt den Speicher frei.
 
+## Uhrzeit
+
+- Die Uhrzeit kommt per NTP, direkt nach jeder WLAN-Verbindung und danach regelmäßig. Sommer- und Winterzeit stellt das Gerät selbst um.
+- Die Uhr erscheint 4 Sekunden nach dem Verbinden. Fehlt die Uhrzeit noch, steht dort „--:--“.
+- Fällt das WLAN aus, läuft die Uhr weiter und zeigt unten „WLAN weg“. Nach einem Stromausfall braucht sie einmal Internet, denn das Board hat keine Batterie.
+
 ## Updates
 
 1. Das Gerät fragt beim Start, täglich gegen 03:30 Uhr und auf Knopfdruck nach dem neuesten GitHub-Release.

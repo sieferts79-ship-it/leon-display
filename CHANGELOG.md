@@ -9,3 +9,5 @@ Versionen folgen dem Muster `vHAUPT.NEBEN.FEHLER`, zum Beispiel `v1.2.0`.
 - WLAN-Einrichtung per Bluetooth mit QR-Code, automatischer Rückkehr zur Einrichtung nach 2 Minuten ohne WLAN und Zurücksetzen über die BOOT-Taste
 - Updates über GitHub Releases mit Prüfsumme, Selbsttest, Rückfall auf die alte Version und den Kanälen „stabil“ und „beta“
 - Hinweis „Neu in …“ nach einem Update
+- Uhr mit Wochentag und Datum als Startbildschirm, läuft bei WLAN-Ausfall weiter
+- Uhrzeit wird direkt nach jeder WLAN-Verbindung abgeglichen

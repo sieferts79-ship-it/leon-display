@@ -2,7 +2,7 @@
 
 Ein Nachttisch-Display auf einem ESP32-Board mit kleinem LCD: Uhr, Wetter, Countdown und Nachtmodus. Eingerichtet wird es per Handy (Bluetooth), eingestellt im Browser, und Updates holt es sich selbst über GitHub Releases. Es braucht kein Cloud-Konto und keinen API-Schlüssel.
 
-> **Stand:** im Aufbau. Die Firmware kann bisher die WLAN-Einrichtung und Updates. Die Dokumente beschreiben den geplanten Funktionsumfang von Version 1. Als Nächstes kommen Uhr, Wetter, Countdown und Weboberfläche.
+> **Stand:** im Aufbau. Die Firmware kann bisher WLAN-Einrichtung, Updates und Uhr. Die Dokumente beschreiben den geplanten Funktionsumfang von Version 1. Als Nächstes kommen Wetter, Countdown und Weboberfläche.
 
 ## Dokumentation
 

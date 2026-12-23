@@ -1,6 +1,6 @@
 # Firmware
 
-Fertig sind bisher `display/`, `input/`, `dev/` sowie WLAN-Einrichtung, Uhrzeit und Updates in `net/`. `settings/` und `screens/` sind angefangen. Der Rest ist geplant.
+Fertig sind bisher `display/`, `input/`, `dev/` sowie WLAN-Einrichtung, Uhrzeit und Updates in `net/`. `settings/` und `screens/` (Verbindung, Update, Uhr) sind angefangen. Der Rest ist geplant.
 
 | Ordner | Aufgabe |
 |---|---|
