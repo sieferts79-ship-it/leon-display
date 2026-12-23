@@ -6,11 +6,14 @@
 #include <esp_wifi.h>
 #include <sys/time.h>
 
+#include "display/umlaut_font.h"
 #include "net/clock.h"
 #include "net/ota.h"
 #include "net/version.h"
+#include "net/weather.h"
 #include "net/wifi_prov.h"
-#include "screens/clock_screen.h"
+#include "screens/page.h"
+#include "screens/weather_icon.h"
 #include "settings/settings.h"
 
 namespace {
@@ -66,24 +69,65 @@ void testTimezone() {
   Serial.printf("[DEV] timezone tests: %d of %u failed\n", failed, sizeof(cases) / sizeof(cases[0]));
 }
 
-// The clock screen as hex dump, one RGB332 byte per pixel, because the panel cannot be read back.
-void dumpClock() {
+void drawAllIcons(lgfx::LovyanGFX& gfx) {
+  static const uint8_t codes[] = {0, 2, 3, 45, 61, 73, 95};
+  gfx.fillScreen(TFT_BLACK);
+  int i = 0;
+  for (uint8_t code : codes) {
+    weather_icon::draw(gfx, code, true, 30 + (i % 5) * 62, 30 + (i / 5) * 60, 50);
+    ++i;
+  }
+  for (uint8_t code : {0, 2}) {
+    weather_icon::draw(gfx, code, false, 30 + (i % 5) * 62, 30 + (i / 5) * 60, 50);
+    ++i;
+  }
+  gfx.setTextDatum(textdatum_t::middle_center);
+  gfx.setTextColor(TFT_WHITE);
+  gfx.setFont(&text_fonts::kSmall);
+  gfx.drawString("Äpfel Öl Übung äöü Straße -7° Café", 160, 130);
+  gfx.setFont(&text_fonts::kSmallBold);
+  gfx.drawString("Köln München ÄÖÜ äöüß -12 °C", 160, 155);
+}
+
+// A page as hex dump, because the panel cannot be read back. Each line of pixels is a list of
+// runs: length minus one and RGB332 colour, one byte each.
+void screenshot(const String& name) {
   LGFX_Sprite canvas;
   canvas.setColorDepth(8);
   if (!canvas.createSprite(320, 170)) {
     Serial.println("[DEV] not enough memory for the screenshot");
     return;
   }
-  struct tm t;
-  const bool valid = net_clock::now(t);
-  clock_screen::draw(canvas, valid ? &t : nullptr, wifi_prov::status().phase == wifi_prov::Phase::kLost, true);
+  bool found = name == "icons";
+  if (found) drawAllIcons(canvas);
+  for (int i = 0; i < pages::count(); ++i) {
+    if (name != pages::at(i).name) continue;
+    pages::at(i).draw(canvas, pages::context(), true);
+    found = true;
+  }
+  if (!found) {
+    Serial.println("[DEV] unknown page");
+    return;
+  }
   const auto* pixels = static_cast<const uint8_t*>(canvas.getBuffer());
   for (int y = 0; y < 170; ++y) {
-    Serial.print("[SHOT] ");
-    for (int x = 0; x < 320; ++x) Serial.printf("%02x", pixels[y * 320 + x]);
-    Serial.println();
+    String line = "[SHOT] ";
+    const uint8_t* row = pixels + y * 320;
+    char hex[5];
+    for (int x = 0, run; x < 320; x += run) {
+      for (run = 1; run < 256 && x + run < 320 && row[x + run] == row[x];) ++run;
+      snprintf(hex, sizeof(hex), "%02x%02x", run - 1, row[x]);
+      line += hex;
+    }
+    Serial.println(line);
     feedLoopWDT();
   }
+}
+
+// "52.52 13.41 Berlin"
+void setPlace(const String& text) {
+  Settings next = settings::get();
+  if (sscanf(text.c_str(), "%f %f %39[^\n]", &next.latitude, &next.longitude, next.place) == 3) settings::set(next);
 }
 
 void execute(const String& command) {
@@ -112,8 +156,12 @@ void execute(const String& command) {
     // UTC seconds, until the next NTP answer
     const timeval tv = {static_cast<time_t>(command.substring(9).toInt()), 0};
     settimeofday(&tv, nullptr);
-  } else if (command == "screenshot") {
-    dumpClock();
+  } else if (command.startsWith("screenshot ")) {
+    screenshot(command.substring(11));
+  } else if (command.startsWith("place ")) {
+    setPlace(command.substring(6));
+  } else if (command.startsWith("weather-fail ")) {
+    weather::simulateFailure(command.endsWith("on"));
   } else if (command.startsWith("channel ")) {
     Settings next = settings::get();
     next.betaChannel = command.endsWith("beta");
@@ -121,7 +169,8 @@ void execute(const String& command) {
     Serial.printf("[DEV] channel %s\n", next.betaChannel ? "beta" : "stable");
   } else {
     Serial.println("[DEV] commands: status, wifi-reset, outage <seconds>, wifi-drop, ota-check, channel beta|stable, boot-other, test-version, "
-                   "test-timezone, set-time <utc seconds>, screenshot");
+                   "test-timezone, set-time <utc seconds>, "
+                   "screenshot <page>|icons, place <lat> <lon> <name>, weather-fail on|off");
   }
 }
 
@@ -136,7 +185,7 @@ void update() {
     if (c == '\n' || c == '\r') {
       if (input.length()) execute(input);
       input = "";
-    } else if (input.length() < 40) {
+    } else if (input.length() < 80) {
       input += c;
     }
   }

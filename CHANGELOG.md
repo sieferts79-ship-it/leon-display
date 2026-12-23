@@ -10,4 +10,7 @@ Versionen folgen dem Muster `vHAUPT.NEBEN.FEHLER`, zum Beispiel `v1.2.0`.
 - Updates über GitHub Releases mit Prüfsumme, Selbsttest, Rückfall auf die alte Version und den Kanälen „stabil“ und „beta“
 - Hinweis „Neu in …“ nach einem Update
 - Uhr mit Wochentag und Datum als Startbildschirm, läuft bei WLAN-Ausfall weiter
+- Wetter von Open-Meteo als zweiter Bildschirm: jetzt, heute und morgen, voreingestellt für Berlin
+- Aktuelle Temperatur auf der Uhr
+- Kurzer Druck auf die Taste wechselt den Bildschirm
 - Uhrzeit wird direkt nach jeder WLAN-Verbindung abgeglichen

@@ -1,6 +1,6 @@
 # Firmware
 
-Fertig sind bisher `display/`, `input/`, `dev/` sowie WLAN-Einrichtung, Uhrzeit und Updates in `net/`. `settings/` und `screens/` (Verbindung, Update, Uhr) sind angefangen. Der Rest ist geplant.
+Fertig sind bisher `display/`, `input/`, `dev/` sowie WLAN-Einrichtung, Uhrzeit, Updates und Wetter in `net/`. `settings/` und `screens/` (Verbindung, Update, Uhr, Wetter) sind angefangen. Der Rest ist geplant.
 
 | Ordner | Aufgabe |
 |---|---|
@@ -11,5 +11,7 @@ Fertig sind bisher `display/`, `input/`, `dev/` sowie WLAN-Einrichtung, Uhrzeit 
 | `input/` | BOOT-Taste: kurz drücken und halten |
 | `dev/` | Testbefehle über die serielle Schnittstelle, nur in der Umgebung `dev` |
 | `settings/` | Einstellungen im NVS mit Standardwerten und Versionsnummer |
+
+Ein neuer Bildschirm braucht zwei Funktionen (`revision` und `draw`, siehe `screens/page.h`) und eine Zeile in `screens/pages.cpp`.
 
 Neue Funktionen kommen als eigenes Modul dazu und lassen sich in der Weboberfläche ein- und ausschalten.

@@ -4,9 +4,10 @@
 #include "input/button.h"
 #include "net/clock.h"
 #include "net/ota.h"
+#include "net/weather.h"
 #include "net/wifi_prov.h"
-#include "screens/clock_screen.h"
 #include "screens/connection_screen.h"
+#include "screens/page.h"
 #include "screens/update_screen.h"
 #include "settings/settings.h"
 #ifdef DEV_CONSOLE
@@ -17,16 +18,17 @@ namespace {
 
 constexpr uint32_t kResetHintMs = 1000;
 constexpr uint32_t kResetHoldMs = 5000;
-constexpr uint32_t kConnectedInfoMs = 4000;  // network name and IP before the clock appears
+constexpr uint32_t kConnectedInfoMs = 4000;  // network name and IP before the pages appear
 
 BoardDisplay lcd;
 Button button(board::kPinBoot);
 int countdown = 0;
 
-enum class Screen { kNone, kReset, kUpdate, kWhatsNew, kConnection, kClock };
+enum class Screen { kNone, kReset, kUpdate, kWhatsNew, kConnection, kPage };
 Screen shown = Screen::kNone;
 uint32_t drawnRevision = 0;
-bool clockStarted = false;
+bool pagesStarted = false;
+int page = 0;  // switched with a short press
 
 // Holding BOOT for 5 s forgets the WLAN, with a visible countdown to let go in time.
 bool handleResetGesture() {
@@ -50,24 +52,31 @@ bool handleResetGesture() {
   return true;
 }
 
-// The clock starts shortly after the first connection and then stays, even without WLAN.
-bool clockVisible(wifi_prov::Phase phase) {
+// The pages start shortly after the first connection and then stay, even without WLAN.
+bool pagesVisible(wifi_prov::Phase phase) {
   static uint32_t connectedAt = 0;
   static bool connected = false;
   const bool online = phase == wifi_prov::Phase::kConnected;
   if (online && !connected) connectedAt = millis();
   connected = online;
-  if (online && millis() - connectedAt >= kConnectedInfoMs) clockStarted = true;
-  return clockStarted && (online || phase == wifi_prov::Phase::kLost);
+  if (online && millis() - connectedAt >= kConnectedInfoMs) pagesStarted = true;
+  return pagesStarted && (online || phase == wifi_prov::Phase::kLost);
+}
+
+void handleShortPress() {
+  if (shown == Screen::kWhatsNew) {
+    ota::dismissWhatsNew();
+  } else if (shown == Screen::kPage) {
+    page = (page + 1) % pages::count();
+    shown = Screen::kNone;  // forces a full redraw
+  }
 }
 
 void drawCurrentScreen() {
   const auto update = ota::status();
   const auto wifi = wifi_prov::status();
-  const bool clock = clockVisible(wifi.phase);
-  const bool wifiLost = wifi.phase == wifi_prov::Phase::kLost;
-  struct tm now;
-  bool timeValid = false;
+  const bool showPages = pagesVisible(wifi.phase);
+  const PageContext context = pages::context();
   Screen next = Screen::kConnection;
   uint32_t revision = wifi.revision;
   if (update.phase == ota::Phase::kInstalling || update.phase == ota::Phase::kRestarting) {
@@ -76,13 +85,9 @@ void drawCurrentScreen() {
   } else if (update.showWhatsNew) {
     next = Screen::kWhatsNew;
     revision = 0;
-  } else if (clock) {
-    next = Screen::kClock;
-    timeValid = net_clock::now(now);
-    // Changes with every minute, date, daylight saving switch and WLAN state.
-    const uint32_t minute =
-        timeValid ? 1 + ((now.tm_year * 366 + now.tm_yday) * 24 + now.tm_hour) * 60 + now.tm_min : 0;
-    revision = minute * 2 + (wifiLost ? 1 : 0);
+  } else if (showPages) {
+    next = Screen::kPage;
+    revision = pages::at(page).revision(context);
   }
   const bool changed = next != shown;
   if (!changed && revision == drawnRevision) return;
@@ -95,8 +100,8 @@ void drawCurrentScreen() {
     case Screen::kWhatsNew:
       update_screen::drawWhatsNew(lcd);
       break;
-    case Screen::kClock:
-      clock_screen::draw(lcd, timeValid ? &now : nullptr, wifiLost, changed);
+    case Screen::kPage:
+      pages::at(page).draw(lcd, context, changed);
       break;
     default:
       connection_screen::draw(lcd, wifi);
@@ -119,6 +124,7 @@ void setup() {
   wifi_prov::begin();
   net_clock::begin();
   ota::begin(displayOk);
+  weather::begin();
 #ifdef TEST_BROKEN_BOOT
   delay(5000);
   abort();  // rollback test only
@@ -132,7 +138,7 @@ void loop() {
   dev_console::update();
 #endif
   if (!handleResetGesture()) {
-    if (button.shortPressed() && shown == Screen::kWhatsNew) ota::dismissWhatsNew();
+    if (button.shortPressed()) handleShortPress();
     drawCurrentScreen();
   }
   delay(10);

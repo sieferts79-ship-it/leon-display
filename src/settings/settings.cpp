@@ -19,6 +19,11 @@ void begin() {
   prefs.begin(kNamespace, false);  // read-write creates the namespace on first use
   if (!prefs.isKey("version")) prefs.putUChar("version", Settings::kVersion);
   if (prefs.isKey("beta")) current.betaChannel = prefs.getBool("beta");
+  if (prefs.isKey("place") && prefs.isKey("lat") && prefs.isKey("lon")) {
+    prefs.getString("place", current.place, sizeof(current.place));
+    current.latitude = prefs.getFloat("lat");
+    current.longitude = prefs.getFloat("lon");
+  }
   prefs.end();
 }
 
@@ -35,6 +40,9 @@ void set(const Settings& next) {
   Preferences prefs;
   prefs.begin(kNamespace, false);
   prefs.putBool("beta", next.betaChannel);
+  prefs.putString("place", next.place);
+  prefs.putFloat("lat", next.latitude);
+  prefs.putFloat("lon", next.longitude);
   prefs.end();
   xSemaphoreGive(lock);
 }

@@ -43,6 +43,13 @@ An Open-Meteo gehen nur der Suchbegriff bzw. die Koordinaten des eingestellten O
 - Die Uhr erscheint 4 Sekunden nach dem Verbinden. Fehlt die Uhrzeit noch, steht dort „--:--“.
 - Fällt das WLAN aus, läuft die Uhr weiter und zeigt unten „WLAN weg“. Nach einem Stromausfall braucht sie einmal Internet, denn das Board hat keine Batterie.
 
+## Wetter
+
+- Das Gerät holt alle 30 Minuten das aktuelle Wetter und die Vorhersage von Open-Meteo. Voreingestellt ist Berlin.
+- Klappt ein Abruf nicht, bleibt der letzte Stand stehen. Es versucht es nach 1 Minute wieder, danach in immer größeren Abständen bis 15 Minuten.
+- Oben rechts steht der Zeitpunkt des letzten Abrufs. Ab einer Stunde wird er orange.
+- Die Temperatur auf der Uhr verschwindet, wenn sie älter als 2 Stunden ist.
+
 ## Updates
 
 1. Das Gerät fragt beim Start, täglich gegen 03:30 Uhr und auf Knopfdruck nach dem neuesten GitHub-Release.

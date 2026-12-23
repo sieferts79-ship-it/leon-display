@@ -2,5 +2,6 @@
 
 // Shown once on the display after an update. At most four lines of about 30 characters.
 constexpr const char* kChangelogShort[] = {
-    "Uhr mit Wochentag und Datum",
+    "Uhr mit Datum und Temperatur",
+    "Wetter: kurz die Taste antippen",
 };

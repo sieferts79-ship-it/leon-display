@@ -2,25 +2,46 @@
 
 #include <Arduino.h>
 
+#include "display/umlaut_font.h"
+
 namespace {
+
 constexpr int kTimeY = 66;
-constexpr int kDateY = 128;
-constexpr int kHintY = 158;
-// Numeric dates, because the built-in fonts have no umlauts (Maerz).
+constexpr int kDateY = 126;
+constexpr int kInfoY = 154;
+constexpr time_t kWeatherMaxAge = 2 * 60 * 60;  // an older temperature is no longer "now"
 constexpr const char* kWeekdays[] = {"Sonntag",    "Montag",  "Dienstag", "Mittwoch",
                                      "Donnerstag", "Freitag", "Samstag"};
+
+bool showsWeather(const PageContext& c) {
+  return c.timeValid && c.weather.valid && c.timestamp - c.weather.fetchedAt < kWeatherMaxAge;
+}
+
 }  // namespace
 
 namespace clock_screen {
 
-void draw(lgfx::LovyanGFX& gfx, const struct tm* now, bool wifiLost, bool fullRedraw) {
+uint32_t revision(const PageContext& c) {
+  // Every minute, date, daylight saving switch, WLAN state and new weather.
+  const uint32_t minute =
+      c.timeValid ? 1 + ((c.now.tm_year * 366 + c.now.tm_yday) * 24 + c.now.tm_hour) * 60 + c.now.tm_min : 0;
+  return (minute * 2 + (c.wifiLost ? 1 : 0)) * 31 + c.weather.revision;
+}
+
+void draw(lgfx::LovyanGFX& gfx, const PageContext& c, bool fullRedraw) {
   const int centerX = gfx.width() / 2;
   char timeText[12] = "--:--";
   char dateText[40] = "Ich hole die Uhrzeit ...";
-  if (now) {
-    snprintf(timeText, sizeof(timeText), "%02d:%02d", now->tm_hour, now->tm_min);
-    snprintf(dateText, sizeof(dateText), "%s, %d.%d.%d", kWeekdays[now->tm_wday], now->tm_mday, now->tm_mon + 1,
-             now->tm_year + 1900);
+  char infoText[16] = "";
+  if (c.timeValid) {
+    snprintf(timeText, sizeof(timeText), "%02d:%02d", c.now.tm_hour, c.now.tm_min);
+    snprintf(dateText, sizeof(dateText), "%s, %d.%d.%d", kWeekdays[c.now.tm_wday], c.now.tm_mday, c.now.tm_mon + 1,
+             c.now.tm_year + 1900);
+  }
+  if (c.wifiLost) {
+    strlcpy(infoText, "WLAN weg", sizeof(infoText));
+  } else if (showsWeather(c)) {
+    snprintf(infoText, sizeof(infoText), "%d °C", c.weather.temperature);
   }
 
   if (fullRedraw) gfx.fillScreen(TFT_BLACK);
@@ -32,9 +53,9 @@ void draw(lgfx::LovyanGFX& gfx, const struct tm* now, bool wifiLost, bool fullRe
   gfx.setFont(&fonts::FreeSansBold12pt7b);
   gfx.setTextColor(TFT_CYAN, TFT_BLACK);
   gfx.drawString(dateText, centerX, kDateY);
-  gfx.setFont(&fonts::Font2);
-  gfx.setTextColor(TFT_ORANGE, TFT_BLACK);
-  gfx.drawString(wifiLost ? "WLAN weg" : "", centerX, kHintY);
+  gfx.setFont(&text_fonts::kSmallBold);
+  gfx.setTextColor(c.wifiLost ? TFT_ORANGE : TFT_LIGHTGREY, TFT_BLACK);
+  gfx.drawString(infoText, centerX, kInfoY);
   gfx.setTextPadding(0);
 }
 

@@ -3,14 +3,13 @@
 #include <Arduino.h>
 #include <ArduinoJson.h>
 #include <Preferences.h>
-#include <esp_crt_bundle.h>
-#include <esp_http_client.h>
 #include <esp_ota_ops.h>
 #include <mbedtls/sha256.h>
 
 #include <memory>
 
 #include "net/clock.h"
+#include "net/http.h"
 #include "net/version.h"
 #include "net/wifi_prov.h"
 #include "settings/settings.h"
@@ -32,8 +31,6 @@ constexpr int kNightlyMinute = 30;
 constexpr uint32_t kStableMs = 60 * 1000;
 constexpr uint32_t kSelfTestLimitMs = 10 * 60 * 1000;
 constexpr int kMaxTriesPerVersion = 3;
-constexpr int kMaxRedirects = 5;
-constexpr int kHttpTimeoutMs = 15 * 1000;
 constexpr size_t kChunk = 4096;
 
 using ota::Phase;
@@ -84,78 +81,6 @@ class OnlineTimer {
   uint32_t since_ = 0;
 };
 
-// ------------------------------------------------------------------ http
-
-struct ClientCloser {
-  void operator()(esp_http_client* client) const { esp_http_client_cleanup(client); }
-};
-using Client = std::unique_ptr<esp_http_client, ClientCloser>;
-
-// Opens a GET request, follows redirects and leaves the client at the start of the body.
-Client openUrl(const char* url) {
-  esp_http_client_config_t cfg = {};
-  cfg.url = url;
-  cfg.user_agent = "leon-display/" FW_VERSION;
-  cfg.timeout_ms = kHttpTimeoutMs;
-  cfg.crt_bundle_attach = esp_crt_bundle_attach;
-  cfg.buffer_size = 4096;
-  cfg.buffer_size_tx = 4096;  // GitHub redirects to very long signed addresses
-  Client client(esp_http_client_init(&cfg));
-  if (!client) return nullptr;
-
-  for (int hop = 0; hop <= kMaxRedirects; ++hop) {
-    const esp_err_t err = esp_http_client_open(client.get(), 0);
-    if (err != ESP_OK) {
-      Serial.printf("[OTA] connection failed: %s\n", esp_err_to_name(err));
-      return nullptr;
-    }
-    if (esp_http_client_fetch_headers(client.get()) < 0) return nullptr;
-    const int code = esp_http_client_get_status_code(client.get());
-    if (code == 200) return client;
-    if (code < 301 || code > 308 || esp_http_client_set_redirection(client.get()) != ESP_OK) {
-      Serial.printf("[OTA] HTTP %d\n", code);
-      return nullptr;
-    }
-    esp_http_client_close(client.get());
-    std::unique_ptr<char[]> target(new char[4096]);
-    if (esp_http_client_get_url(client.get(), target.get(), 4096) != ESP_OK ||
-        strncmp(target.get(), "https://", 8) != 0) {
-      Serial.println("[OTA] redirect refused");
-      return nullptr;
-    }
-  }
-  Serial.println("[OTA] too many redirects");
-  return nullptr;
-}
-
-// Lets ArduinoJson parse the response while it arrives.
-class BodyReader {
- public:
-  explicit BodyReader(esp_http_client* client) : client_(client) {}
-  int read() {
-    if (pos_ == len_) {
-      len_ = esp_http_client_read(client_, buffer_, sizeof(buffer_));
-      pos_ = 0;
-      if (len_ <= 0) {
-        len_ = 0;
-        return -1;
-      }
-    }
-    return static_cast<uint8_t>(buffer_[pos_++]);
-  }
-  size_t readBytes(char* out, size_t length) {
-    size_t n = 0;
-    for (int c; n < length && (c = read()) >= 0; ++n) out[n] = static_cast<char>(c);
-    return n;
-  }
-
- private:
-  esp_http_client* client_;
-  char buffer_[512];
-  int pos_ = 0;
-  int len_ = 0;
-};
-
 // ------------------------------------------------------------------ release lookup
 
 void describeFilter(JsonObject f) {
@@ -183,7 +108,7 @@ Release readRelease(JsonObjectConst json) {
 }
 
 bool fetchRelease(bool beta, Release& out) {
-  Client client = openUrl(beta ? kListUrl : kLatestUrl);
+  http::Client client = http::open(beta ? kListUrl : kLatestUrl);
   if (!client) return false;
   JsonDocument filter, doc;
   if (beta) {
@@ -191,7 +116,7 @@ bool fetchRelease(bool beta, Release& out) {
   } else {
     describeFilter(filter.to<JsonObject>());
   }
-  BodyReader body(client.get());
+  http::BodyReader body(client.get());
   const DeserializationError err = deserializeJson(doc, body, DeserializationOption::Filter(filter));
   if (err) {
     Serial.printf("[OTA] release info unreadable: %s\n", err.c_str());
@@ -211,10 +136,10 @@ bool fetchRelease(bool beta, Release& out) {
 // ------------------------------------------------------------------ install
 
 bool fetchChecksum(const char* url, uint8_t (&out)[32]) {
-  Client client = openUrl(url);
+  http::Client client = http::open(url);
   if (!client) return false;
   char hex[65] = {};
-  BodyReader body(client.get());
+  http::BodyReader body(client.get());
   if (body.readBytes(hex, 64) != 64) return false;
   for (int i = 0; i < 32; ++i) {
     if (!isxdigit(hex[2 * i]) || !isxdigit(hex[2 * i + 1])) return false;
@@ -261,7 +186,7 @@ bool install(const Release& release) {
     Serial.println("[OTA] no valid checksum");
     return false;
   }
-  Client client = openUrl(release.firmwareUrl.c_str());
+  http::Client client = http::open(release.firmwareUrl.c_str());
   if (!client) return false;
   if (esp_http_client_get_content_length(client.get()) != static_cast<int64_t>(release.size)) {
     Serial.println("[OTA] unexpected size");
