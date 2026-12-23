@@ -63,6 +63,27 @@ void updateStatus(Change change) {
 
 bool online() { return wifi_prov::status().phase == wifi_prov::Phase::kConnected; }
 
+// Measures for how long the WLAN has been up without a break.
+class OnlineTimer {
+ public:
+  // Milliseconds online, 0 while offline or just connected.
+  uint32_t update() {
+    if (!online()) {
+      running_ = false;
+      return 0;
+    }
+    if (!running_) {
+      running_ = true;
+      since_ = millis();
+    }
+    return millis() - since_;
+  }
+
+ private:
+  bool running_ = false;
+  uint32_t since_ = 0;
+};
+
 // ------------------------------------------------------------------ http
 
 struct ClientCloser {
@@ -345,13 +366,8 @@ void checkWhatsNew() {
 // A new version has to show a picture and hold the WLAN for a minute. A crash or power
 // cut before that makes the bootloader return to the old version by itself.
 void runSelfTest() {
-  static uint32_t onlineSince = 0;
-  if (!online()) {
-    onlineSince = 0;
-  } else if (!onlineSince) {
-    onlineSince = millis() | 1;
-  }
-  if (displayWorks && onlineSince && millis() - onlineSince >= kStableMs) {
+  static OnlineTimer timer;
+  if (displayWorks && timer.update() >= kStableMs) {
     esp_ota_mark_app_valid_cancel_rollback();
     pendingVerify = false;
     Serial.println("[OTA] self-test passed, version confirmed");
@@ -374,7 +390,7 @@ bool nightlyDue() {
 }
 
 void run(void*) {
-  uint32_t onlineAt = 0;
+  OnlineTimer timer;
   uint32_t lastCheck = 0;
   bool checkedOnce = false;
   while (true) {
@@ -383,16 +399,15 @@ void run(void*) {
       runSelfTest();
       continue;
     }
+    const uint32_t onlineMs = timer.update();
     if (!online()) {
-      onlineAt = 0;
       if (requested) finishCheck(Result::kFailed);
       continue;
     }
-    if (!onlineAt) onlineAt = millis() | 1;
 #ifdef DEV_CONSOLE
     const bool automatic = false;  // a local build must not be replaced by a release
 #else
-    const bool first = !checkedOnce && millis() - onlineAt > kFirstCheckDelayMs;
+    const bool first = !checkedOnce && onlineMs > kFirstCheckDelayMs;
     const bool automatic = first || nightlyDue() || (checkedOnce && millis() - lastCheck > kCheckIntervalMs);
 #endif
     if (!requested && !automatic) continue;
