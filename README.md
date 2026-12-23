@@ -2,7 +2,7 @@
 
 Ein Nachttisch-Display auf einem ESP32-Board mit kleinem LCD: Uhr, Wetter und Nachtmodus. Eingerichtet wird es per Handy (Bluetooth), eingestellt im Browser, und Updates holt es sich selbst über GitHub Releases. Es braucht kein Cloud-Konto und keinen API-Schlüssel.
 
-> **Stand:** im Aufbau. Die Firmware kann bisher WLAN-Einrichtung, Updates, Uhr, Wetter, Info-Bildschirm, Nachtmodus und die Weboberfläche. Die Dokumente beschreiben den geplanten Funktionsumfang von Version 1. Als Nächstes kommt das Notfall-Flashen im Browser.
+> **Stand:** im Aufbau. Die Firmware kann bisher WLAN-Einrichtung, Updates, Uhr, Wetter, Info-Bildschirm, Nachtmodus und die Weboberfläche. Die Dokumente beschreiben den geplanten Funktionsumfang von Version 1. Anleitungen und Installation über USB im Browser: **https://sieferts79-ship-it.github.io/leon-display/**
 
 ## Dokumentation
 
@@ -20,7 +20,8 @@ Ein Nachttisch-Display auf einem ESP32-Board mit kleinem LCD: Uhr, Wetter und Na
 |---|---|
 | [`src/`](src/README.md) | Firmware (C++, Arduino-ESP32) |
 | [`web/`](web/README.md) | Quellen der Weboberfläche, werden in die Firmware eingebettet |
-| [`docs/`](docs/index.md) | Dokumentation, später auch auf GitHub Pages |
+| [`docs/`](docs/index.md) | Dokumentation, auch auf [GitHub Pages](https://sieferts79-ship-it.github.io/leon-display/) |
+| [`site/`](site/README.md) | Internetseite mit Web-Flasher |
 | [`case/`](case/README.md) | Gehäuse für den 3D-Drucker |
 
 ## Bauen

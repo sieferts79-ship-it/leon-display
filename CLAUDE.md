@@ -17,7 +17,7 @@ Dauerhafte Regeln für die Arbeit an diesem Repo. Persönliche Angaben und lokal
 
 ## Technik
 
-- Struktur: `src/` mit `display/`, `screens/`, `net/` (`wifi_prov`, `ota`, `weather`), `web/`, `settings/`; dazu `web/` (UI-Quellen), `docs/`, `case/`.
+- Struktur: `src/` mit `display/`, `screens/`, `net/` (`wifi_prov`, `ota`, `weather`), `web/`, `settings/`; dazu `web/` (UI-Quellen), `site/` (GitHub Pages), `docs/`, `case/`.
 - Vor jedem Commit an der Firmware: Build läuft, Firmware-Größe notieren.
 - Funktionen aus dem Ideenkatalog immer als eigenes Bildschirm- oder Dienstmodul, in der Weboberfläche ein- und ausschaltbar.
 - Robust vor Feature-reich: HTTP mit Timeout, Fehler nie fatal, kein `setInsecure()`.

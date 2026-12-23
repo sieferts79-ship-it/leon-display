@@ -1,6 +1,6 @@
 # Technik
 
-> **Entwurf für Version 1.** Beschreibt das geplante Verhalten. Noch nicht am Gerät geprüft.
+> **Entwurf für Version 1.** Noch nicht alles ist am Gerät geprüft.
 
 Für alle, die das Display betreuen, reparieren oder daran mitbauen.
 
@@ -71,11 +71,13 @@ Der Rückfall nach einem Absturz ist am Board geprüft (`pio run -e broken`).
 
 ## Notfall-Flashen im Browser
 
-Die Seite dafür gibt es noch nicht. Der Link kommt mit dem ersten Release hierher.
+Für ein neues Board oder ein Display, das nicht mehr startet: <https://sieferts79-ship-it.github.io/leon-display/>
+
+Die Installation löscht alles, auch WLAN und Einstellungen. Danach beginnt die Einrichtung von vorn. Die Seite bietet das neueste reguläre Release an, solange es keines gibt, die neueste Testversion.
 
 1. Computer mit Chrome oder Edge verwenden. Firefox, Safari und Handys eignen sich nicht.
 2. Display mit einem USB-**Datenkabel** anstecken. Reine Ladekabel funktionieren nicht.
-3. Flasher-Seite öffnen, auf „Installieren“ klicken und den seriellen Anschluss wählen.
+3. Seite öffnen, auf „Installieren“ klicken und den Anschluss wählen, meist „USB-SERIAL CH340“. Dann „Install Leon-Display“ und „Install“ wählen.
 4. Fehlt der Anschluss, den CH340-Treiber installieren.
 5. Startet die Installation nicht, BOOT gedrückt halten, das Kabel neu einstecken und dann loslassen.
 
@@ -84,7 +86,7 @@ Die Seite dafür gibt es noch nicht. Der Link kommt mit dem ersten Release hierh
 WLAN-Daten, Geheimcode und Einstellungen liegen nur im NVS-Speicher des Geräts. Sie sind dort nicht verschlüsselt: Wer das Gerät in der Hand hat, kann sie auslesen.
 
 - **Nur WLAN löschen:** BOOT 5 Sekunden halten.
-- **Alles löschen:** im Web-Flasher neu installieren und dabei das Löschen des Geräts auswählen. Das vor dem Weitergeben tun.
+- **Alles löschen:** im [Web-Flasher](#notfall-flashen-im-browser) neu installieren. Das vor dem Weitergeben tun.
 
 ## Fehlersuche
 

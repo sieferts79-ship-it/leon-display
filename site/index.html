@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leon-Display</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="esp-web-tools/install-button.js"></script>
+</head>
+<body>
+<main>
+  <h1>Leon-Display</h1>
+
+  <section>
+    <h2>Anleitungen</h2>
+    <ul>
+      <li><a href="leon-anleitung.html">Anleitung</a>: einstecken, einrichten, benutzen</li>
+      <li><a href="ideen.html">Ideenkatalog</a>: was das Display noch lernen könnte</li>
+      <li><a href="technik.html">Technik</a>: Netzwerk, Updates, Fehlersuche</li>
+      <li><a href="hardware.html">Hardware</a>: Board, Display, Pinbelegung</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Software neu installieren</h2>
+    <p>Das brauchst du nur für ein neues Board oder wenn das Display nicht mehr startet. Normale Updates holt es sich selbst über das WLAN.</p>
+    <p class="warn"><strong>Dabei wird alles gelöscht:</strong> WLAN, Ort und Nachtzeiten. Danach richtest du das Display neu ein.</p>
+    <ol>
+      <li>Nimm einen Computer mit <strong>Chrome</strong> oder <strong>Edge</strong>.</li>
+      <li>Steck das Display mit einem USB-<strong>Datenkabel</strong> an. Reine Ladekabel funktionieren nicht.</li>
+      <li>Klick auf „Installieren“ und wähle den Anschluss, meist „USB-SERIAL CH340“.</li>
+      <li>Das nächste Fenster ist auf Englisch: Klick auf „Install Leon-Display“ und dann auf „Install“.</li>
+      <li>Warte 2 bis 3 Minuten. Lass das Kabel stecken und das Fenster offen, bis „Installation complete!“ erscheint.</li>
+      <li>Das Display zeigt jetzt einen QR-Code. Weiter geht es mit der <a href="leon-anleitung.html">Anleitung</a>.</li>
+    </ol>
+    <esp-web-install-button manifest="manifest.json">
+      <button slot="activate">Installieren</button>
+      <p slot="unsupported" class="warn">Dieser Browser kann nichts installieren. Öffne die Seite am Computer in Chrome oder Edge.</p>
+      <p slot="not-allowed" class="warn">Das geht nur über die sichere Adresse, die mit https:// beginnt.</p>
+    </esp-web-install-button>
+    <p class="muted">Installiert wird {{version}}{{kind}}.</p>
+    <h2>Wenn es nicht klappt</h2>
+    <ul>
+      <li><strong>Kein Anschluss in der Liste:</strong> Probier ein anderes Kabel. Hilft das nicht, installiere den <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html">CH340-Treiber für Windows</a>.</li>
+      <li><strong>Die Installation startet nicht:</strong> Zieh das Kabel ab, halte die Taste BOOT gedrückt, steck es wieder ein und lass dann los.</li>
+      <li><strong>„Failed to open serial port“:</strong> Schließ andere Programme, die das Display gerade benutzen, und versuch es noch mal.</li>
+    </ul>
+  </section>
+
+  <p class="muted"><a href="https://github.com/{{repository}}">Quellcode auf GitHub</a> · Installation mit <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a> (<a href="esp-web-tools/LICENSE">Apache-Lizenz 2.0</a>)</p>
+</main>
+</body>
+</html>
