@@ -1,7 +1,5 @@
 # Technik
 
-> **Entwurf für Version 1.** Noch nicht alles ist am Gerät geprüft.
-
 Für alle, die das Display betreuen, reparieren oder daran mitbauen.
 
 ## Hardware und Strom

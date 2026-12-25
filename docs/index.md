@@ -6,4 +6,4 @@
 - [Technik](technik.md): Netzwerk, Updates, Notfall-Flashen, Fehlersuche
 - [Hardware](hardware.md): Board, Display, Pinbelegung
 
-Die Dokumente beschreiben den geplanten Funktionsumfang von Version 1. Bilder kommen in den Ordner `bilder/`.
+Die Dokumente beschreiben Version 1.

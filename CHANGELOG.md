@@ -4,6 +4,12 @@ Versionen folgen dem Muster `vHAUPT.NEBEN.FEHLER`, zum Beispiel `v1.2.0`.
 
 ## Unveröffentlicht
 
+Noch nichts.
+
+## v1.0.0
+
+Erste reguläre Version.
+
 - Repo, Ordnerstruktur und Dokumentation angelegt
 - PlatformIO-Projekt und Testprogramm `hwtest` für Display und Hintergrundlicht
 - WLAN-Einrichtung per Bluetooth mit QR-Code, automatischer Rückkehr zur Einrichtung nach 2 Minuten ohne WLAN und Zurücksetzen über die BOOT-Taste
