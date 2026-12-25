@@ -37,6 +37,7 @@ button {
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 esp-web-install-button { display: block; margin: 1rem 0; }
 td, th { hyphens: auto; }
+img { max-width: 100%; height: auto; border-radius: 6px; }
 @media (max-width: 34rem) {
   section, article { padding: 1rem .8rem; }
   table { font-size: .86rem; }

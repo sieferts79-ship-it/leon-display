@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160mm" height="62mm" viewBox="0 0 160 62" font-family="system-ui, 'Segoe UI', sans-serif" fill="#14212b">
+  <rect x="1" y="1" width="42.7" height="22.7" rx="1" fill="#e3f4f6" stroke="#00707f" stroke-width=".6"/>
+  <text x="22.3" y="11.5" font-size="4" text-anchor="middle" font-weight="700">Dein Display</text>
+  <text x="22.3" y="17" font-size="3.4" text-anchor="middle">320 × 170 Pixel</text>
+  <rect x="60" y="1" width="95.5" height="54" rx="1" fill="#fff3e0" stroke="#8a4b00" stroke-width=".6"/>
+  <text x="107.7" y="27" font-size="5.5" text-anchor="middle" font-weight="700">Das große Display</text>
+  <text x="107.7" y="34" font-size="4" text-anchor="middle">800 × 480 Pixel, mit Touch</text>
+  <text x="1" y="61" font-size="3.2" fill="#55656f">Beide Bildflächen ungefähr in echter Größe, wenn du ohne Skalierung druckst.</text>
+</svg>

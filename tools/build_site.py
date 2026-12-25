@@ -7,6 +7,7 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import sys
 import tarfile
 import urllib.request
@@ -17,6 +18,7 @@ from markdown.extensions.toc import slugify_unicode
 ROOT = pathlib.Path(__file__).parent.parent
 REPOSITORY = os.environ.get("GITHUB_REPOSITORY", "sieferts79-ship-it/leon-display")
 DOCS = ("leon-anleitung", "ideen", "technik", "hardware")
+PDF = "leon-display.pdf"  # made by tools/build_pdf.py
 APP_OFFSET = 0x10000
 EWT_URL = "https://registry.npmjs.org/esp-web-tools/-/esp-web-tools-10.5.2.tgz"
 EWT_SHA512 = "i5qsHv1bnrb/9gmKEN7qIaDTMOMy6OctrgFVXStrU2s79erY2Z7IKydveNk0eDhQTarfwyR4eXspOUIF6kYawg=="
@@ -43,15 +45,21 @@ def fix_link(match):
     return f'href="{path}{"#" + anchor if anchor else ""}"'
 
 
+def render(name):
+    source = (ROOT / "docs" / f"{name}.md").read_text(encoding="utf-8")
+    body = markdown.markdown(
+        source,
+        extensions=["tables", "sane_lists", "fenced_code", "toc"],
+        extension_configs={"toc": {"slugify": slugify_unicode}},
+    )
+    return source, re.sub(r"<!--.*?-->", "", body, flags=re.S)
+
+
 def build_docs(out):
+    shutil.copytree(ROOT / "docs" / "bilder", out / "bilder", ignore=shutil.ignore_patterns(".*"))
+    shutil.copy(ROOT / "docs" / PDF, out)
     for name in DOCS:
-        source = (ROOT / "docs" / f"{name}.md").read_text(encoding="utf-8")
-        body = markdown.markdown(
-            source,
-            extensions=["tables", "sane_lists", "fenced_code", "toc"],
-            extension_configs={"toc": {"slugify": slugify_unicode}},
-        )
-        body = re.sub(r"<!--.*?-->", "", body, flags=re.S)
+        source, body = render(name)
         body = re.sub(r'href="([^"]*)"', fix_link, body)
         body = body.replace("<table>", '<div class="table"><table>').replace("</table>", "</table></div>")
         title = re.search(r"^# (.+)$", source, re.M)[1]
@@ -104,4 +112,5 @@ def main():
     (out / "style.css").write_bytes((ROOT / "site" / "style.css").read_bytes())
 
 
-main()
+if __name__ == "__main__":
+    main()

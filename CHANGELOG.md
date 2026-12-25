@@ -13,6 +13,7 @@ Versionen folgen dem Muster `vHAUPT.NEBEN.FEHLER`, zum Beispiel `v1.2.0`.
 - Wetter von Open-Meteo als zweiter Bildschirm: jetzt, heute und morgen, voreingestellt für Berlin
 - Aktuelle Temperatur auf der Uhr
 - Weboberfläche unter `http://leon.local`: Ortssuche für das Wetter, Nachtzeiten, Update-Suche und Testversionen
+- Anleitung mit Bildern und Ideenkatalog mit Zubehör und großem Touch-Display, beides auch als PDF
 - Internetseite mit Web-Flasher und Dokumentation auf GitHub Pages
 - Info-Bildschirm mit Version, Adresse, WLAN-Signal, Laufzeit und freiem Speicher
 - Nachtmodus von 21:00 bis 06:30 Uhr: stark gedimmt und nur die Uhrzeit, ein Tastendruck macht 15 Sekunden hell
