@@ -48,6 +48,15 @@ An Open-Meteo gehen nur der Suchbegriff bzw. die Koordinaten des eingestellten O
 - Oben rechts steht der Zeitpunkt des letzten Abrufs. Ab einer Stunde wird er orange.
 - Die Temperatur auf der Uhr verschwindet, wenn sie älter als 2 Stunden ist.
 
+## Stoppuhr und Timer
+
+- Beide laufen im Hintergrund weiter, auch ohne WLAN. Nach einem Neustart oder Stromausfall machen sie weiter, sobald die Uhrzeit per NTP da ist. Dafür speichert das Gerät bei jedem Tastendruck Start und Ende im NVS. War die Uhrzeit beim Start unbekannt und kam auch danach nicht, geht die laufende Zeit bei einem Neustart verloren.
+- Ist der Timer während eines Stromausfalls abgelaufen, erscheint das Feuerwerk noch bis 10 Minuten nach dem Ende.
+- Das Feuerwerk läuft eine Minute, danach steht dort „FERTIG!“ mit der vergangenen Zeit. Nach 30 Minuten kommt der vorherige Bildschirm zurück.
+- Im Nachtmodus steht die laufende Zeit klein unter der Uhr, und das Feuerwerk ist gedimmt.
+- Automatische Updates warten, solange etwas läuft. Die Suche in der Weboberfläche geht trotzdem.
+- Auf diesen beiden Bildschirmen löscht langes Halten der Taste das WLAN nicht.
+
 ## Nachtmodus
 
 - Von 21:00 bis 06:30 Uhr ist das Display stark gedimmt und zeigt nur die Uhrzeit. Der erste Tastendruck macht es hell, 15 Sekunden nach dem letzten Druck wird es wieder dunkel.

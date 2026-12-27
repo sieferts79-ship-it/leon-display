@@ -16,8 +16,10 @@
 #include "net/wifi_prov.h"
 #include "screens/clock_screen.h"
 #include "screens/page.h"
+#include "screens/rocket_screen.h"
 #include "screens/weather_icon.h"
 #include "settings/settings.h"
+#include "timer/timers.h"
 
 namespace {
 
@@ -122,6 +124,10 @@ void screenshot(const String& name) {
     clock_screen::drawNight(canvas, pages::context(), true);
     found = true;
   }
+  if (name == "finale") {
+    rocket_screen::drawFinale(canvas, pages::context());
+    found = true;
+  }
   for (int i = 0; i < pages::count(); ++i) {
     if (name != pages::at(i).name) continue;
     pages::at(i).draw(canvas, pages::context(), true);
@@ -144,6 +150,24 @@ void screenshot(const String& name) {
     Serial.println(line);
     feedLoopWDT();
   }
+}
+
+uint32_t frames = 0, frameMicros = 0, slowestFrame = 0, framesSince = 0;
+
+// Since the last call of this command
+void printFrames() {
+  const uint32_t now = millis();
+  Serial.printf("[DEV] %lu frames in %lu ms, average %lu us, slowest %lu us\n", frames, now - framesSince,
+                frames ? frameMicros / frames : 0, slowestFrame);
+  frames = frameMicros = slowestFrame = 0;
+  framesSince = now;
+}
+
+void printTimers() {
+  const auto t = timers::status();
+  Serial.printf("[DEV] stopwatch %d %lu ms, countdown %d %lu of %lu ms, done %lu ms, busy %d\n",
+                static_cast<int>(t.stopwatch), t.stopwatchMs, static_cast<int>(t.countdown), t.countdownMs, t.totalMs,
+                t.doneMs, timers::busy());
 }
 
 // "52.52 13.41 Berlin"
@@ -175,7 +199,20 @@ void execute(const String& command, Button& button) {
   } else if (command == "restart") {
     esp_restart();  // keeps the time, like after an update
   } else if (command == "press") {
-    button.simulatePress();
+    button.simulateHold(100);
+  } else if (command.startsWith("hold ")) {
+    button.simulateHold(command.substring(5).toInt());
+  } else if (command == "frames") {
+    printFrames();
+  } else if (command == "timers") {
+    printTimers();
+  } else if (command.startsWith("countdown ")) {
+    timers::startCountdown(command.substring(10).toInt());
+  } else if (command.startsWith("stopwatch-from ")) {
+    timers::resetStopwatch();
+    timers::toggleStopwatch(command.substring(15).toInt() * 1000);
+  } else if (command.startsWith("page ")) {
+    pages::request(command.substring(5).c_str());
   } else if (command == "test-night") {
     testNightWindow();
   } else if (command == "test-timezone") {
@@ -197,14 +234,20 @@ void execute(const String& command, Button& button) {
     Serial.printf("[DEV] channel %s\n", next.betaChannel ? "beta" : "stable");
   } else {
     Serial.println("[DEV] commands: status, wifi-reset, outage <seconds>, wifi-drop, ota-check, channel beta|stable, boot-other, test-version, "
-                   "test-timezone, test-night, restart, press, set-time <utc seconds>, "
-                   "screenshot <page>|icons|night, place <lat> <lon> <name>, weather-fail on|off");
+                   "test-timezone, test-night, restart, press, hold <ms>, timers, frames, countdown <seconds>, stopwatch-from <seconds>, page <name>, set-time <utc seconds>, "
+                   "screenshot <page>|icons|night|finale, place <lat> <lon> <name>, weather-fail on|off");
   }
 }
 
 }  // namespace
 
 namespace dev_console {
+
+void countFrame(uint32_t micros) {
+  ++frames;
+  frameMicros += micros;
+  slowestFrame = max(slowestFrame, micros);
+}
 
 void update(Button& button) {
   static String input;

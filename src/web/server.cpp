@@ -9,7 +9,10 @@
 #include "net/ota.h"
 #include "net/places.h"
 #include "net/wifi_prov.h"
+#include "screens/block_art.h"
+#include "screens/page.h"
 #include "settings/settings.h"
+#include "timer/timers.h"
 
 namespace {
 
@@ -93,6 +96,13 @@ esp_err_t sendState(httpd_req_t* req) {
   doc["nightFrom"] = s.nightFrom;
   doc["nightTo"] = s.nightTo;
   doc["beta"] = s.betaChannel;
+  doc["timers"] = s.timers;
+  for (int i = 0; i < kPresetCount; ++i) {
+    doc["presetChoices"].add(kPresetMinutes[i]);
+    if (s.presets >> i & 1) doc["presets"].add(kPresetMinutes[i]);
+  }
+  for (const char* name : block_art::kRocketNames) doc["rockets"].add(name);
+  doc["rocket"] = s.rocket;
   doc["update"]["state"] = updateState(update);
   doc["update"]["percent"] = update.percent;
   doc["update"]["version"] = update.version;
@@ -112,6 +122,28 @@ bool readFlag(JsonVariantConst value, bool& out) {
   if (value.isNull()) return true;
   if (!value.is<bool>()) return false;
   out = value.as<bool>();
+  return true;
+}
+
+// Minutes as a list, at least one of them
+bool readPresets(JsonVariantConst value, uint16_t& out) {
+  if (value.isNull()) return true;
+  uint16_t mask = 0;
+  for (JsonVariantConst minutes : value.as<JsonArrayConst>()) {
+    int i = 0;
+    while (i < kPresetCount && kPresetMinutes[i] != (minutes | 0)) ++i;
+    if (i == kPresetCount) return false;
+    mask |= 1 << i;
+  }
+  if (!mask) return false;
+  out = mask;
+  return true;
+}
+
+bool readRocket(JsonVariantConst value, uint8_t& out) {
+  if (value.isNull()) return true;
+  if (!value.is<int>() || value.as<int>() < 0 || value.as<int>() >= block_art::kRocketCount) return false;
+  out = value.as<int>();
   return true;
 }
 
@@ -151,12 +183,69 @@ esp_err_t onSettings(httpd_req_t* req) {
   Settings next = settings::get();
   if (!readFlag(doc["night"], next.nightMode) || !readMinute(doc["nightFrom"], next.nightFrom) ||
       !readMinute(doc["nightTo"], next.nightTo) || !readFlag(doc["beta"], next.betaChannel) ||
-      !readPlace(doc["place"], next)) {
+      !readFlag(doc["timers"], next.timers) || !readPresets(doc["presets"], next.presets) ||
+      !readRocket(doc["rocket"], next.rocket) || !readPlace(doc["place"], next)) {
     return sendError(req, "400 Bad Request", "value");
   }
   settings::set(next);
+  if (!next.timers) {  // nothing may keep running that nobody can see
+    timers::cancelCountdown();
+    timers::resetStopwatch();
+  }
   Serial.println("[WEB] settings changed");
   return sendState(req);
+}
+
+const char* stateName(timers::State state) {
+  switch (state) {
+    case timers::State::kRunning: return "running";
+    case timers::State::kPaused: return "paused";
+    case timers::State::kDone: return "done";
+    default: return "idle";
+  }
+}
+
+esp_err_t sendTimers(httpd_req_t* req) {
+  const timers::Status t = timers::status();
+  JsonDocument doc;
+  doc["countdown"]["state"] = stateName(t.countdown);
+  doc["countdown"]["left"] = t.countdownMs;
+  doc["stopwatch"]["state"] = stateName(t.stopwatch);
+  doc["stopwatch"]["passed"] = t.stopwatchMs;
+  return sendJson(req, doc);
+}
+
+esp_err_t onTimers(httpd_req_t* req) {
+  if (!hostAllowed(req)) return sendError(req, "403 Forbidden", "host");
+  return sendTimers(req);
+}
+
+esp_err_t onTimerAction(httpd_req_t* req) {
+  if (!hostAllowed(req) || !isJson(req)) return sendError(req, "403 Forbidden", "request");
+  JsonDocument doc;
+  if (!readBody(req, doc)) return sendError(req, "400 Bad Request", "body");
+  if (!settings::get().timers) return sendError(req, "409 Conflict", "off");
+  const char* action = doc["action"] | "";
+  const char* page = "countdown";
+  if (!strcmp(action, "start")) {
+    const int minutes = doc["minutes"] | 0;
+    if (minutes < 1 || minutes > static_cast<int>(timers::kMaxMinutes)) return sendError(req, "400 Bad Request", "minutes");
+    timers::startCountdown(minutes * 60);
+  } else if (!strcmp(action, "toggle")) {
+    timers::toggleCountdown();
+  } else if (!strcmp(action, "cancel")) {
+    timers::cancelCountdown();
+  } else if (!strcmp(action, "stopwatch-toggle")) {
+    timers::toggleStopwatch();
+    page = "stopwatch";
+  } else if (!strcmp(action, "stopwatch-reset")) {
+    timers::resetStopwatch();
+    page = "stopwatch";
+  } else {
+    return sendError(req, "400 Bad Request", "action");
+  }
+  pages::request(page);
+  return sendTimers(req);
 }
 
 esp_err_t onPlaces(httpd_req_t* req) {
@@ -192,6 +281,7 @@ bool start() {
   cfg.stack_size = 10240;            // the place search opens an encrypted connection
   cfg.task_priority = 1;             // like the main loop, so the display keeps going
   cfg.core_id = 1;                   // core 0 is watched by the watchdog
+  cfg.max_uri_handlers = 12;
   cfg.lru_purge_enable = true;       // browsers keep spare connections open
   if (httpd_start(&server, &cfg) != ESP_OK) return false;
   const httpd_uri_t routes[] = {
@@ -200,6 +290,8 @@ bool start() {
       {"/api/settings", HTTP_POST, onSettings, nullptr},
       {"/api/places", HTTP_GET, onPlaces, nullptr},
       {"/api/update", HTTP_POST, onUpdate, nullptr},
+      {"/api/timer", HTTP_GET, onTimers, nullptr},
+      {"/api/timer", HTTP_POST, onTimerAction, nullptr},
   };
   for (const httpd_uri_t& route : routes) httpd_register_uri_handler(server, &route);
   if (MDNS.begin(kHostname)) {

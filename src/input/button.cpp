@@ -4,9 +4,16 @@
 
 void Button::begin() { pinMode(pin_, INPUT_PULLUP); }
 
+bool Button::read() const {
+#ifdef DEV_CONSOLE
+  if (simulatedMs_ && millis() - simulatedAt_ < simulatedMs_) return true;
+#endif
+  return digitalRead(pin_) == LOW;
+}
+
 void Button::update() {
   const uint32_t now = millis();
-  const bool raw = digitalRead(pin_) == LOW;
+  const bool raw = read();
   if (raw != raw_) {
     raw_ = raw;
     rawChangedAt_ = now;
@@ -15,15 +22,22 @@ void Button::update() {
   pressed_ = raw_;
   if (pressed_) {
     pressedAt_ = now;
-  } else if (now - pressedAt_ < kShortMaxMs) {
-    short_ = true;
+  } else {
+    releasedAfter_ = max<uint32_t>(1, now - pressedAt_);
   }
 }
 
-bool Button::shortPressed() {
-  const bool result = short_;
-  short_ = false;
+uint32_t Button::heldMs() const { return pressed_ ? max<uint32_t>(1, millis() - pressedAt_) : 0; }
+
+uint32_t Button::takeRelease() {
+  const uint32_t result = releasedAfter_;
+  releasedAfter_ = 0;
   return result;
 }
 
-uint32_t Button::heldMs() const { return pressed_ ? millis() - pressedAt_ : 0; }
+#ifdef DEV_CONSOLE
+void Button::simulateHold(uint32_t ms) {
+  simulatedAt_ = millis();
+  simulatedMs_ = ms;
+}
+#endif

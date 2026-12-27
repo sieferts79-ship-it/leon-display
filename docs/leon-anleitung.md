@@ -27,27 +27,50 @@ Installiere auf dem Handy die App **ESP BLE Provisioning**, für [iPhone](https:
 
 | So drückst du | Das passiert |
 |---|---|
-| Kurz | Nächster Bildschirm: Uhr → Wetter → Info |
+| Kurz | Nächster Bildschirm: Uhr → Stoppuhr → Timer → Wetter → Info |
 | Kurz, im Nachtmodus | Display wird 15 Sekunden hell |
-| 5 Sekunden halten | WLAN wird gelöscht und neu eingerichtet. Ein Countdown warnt dich vorher; lass los, um abzubrechen. |
+| Halten, bei Stoppuhr und Timer | Start, Stopp und mehr, siehe unten |
+| 5 Sekunden halten, bei Uhr, Wetter und Info | WLAN wird gelöscht und neu eingerichtet. Ein Countdown warnt dich vorher; lass los, um abzubrechen. |
 
-## 5. Alles einstellen
+Die Taste **EN** darunter startet das Display neu. Drück sie nur, wenn gar nichts mehr geht.
+
+## 5. Stoppuhr und Timer
+
+<img src="bilder/timer.png" alt="Timer: Die Rakete fliegt von der Wiese zum Mond" width="230"> <img src="bilder/feuerwerk.png" alt="Die Zeit ist um: offene Schatztruhe und Feuerwerk" width="230">
+
+Merk dir: **Tippen = weiter, Halten = machen.**
+
+| So drückst du | Stoppuhr | Timer |
+|---|---|---|
+| Tippen | Nächster Bildschirm | Nächste Zeit, danach der nächste Bildschirm. Läuft der Timer, geht es gleich weiter. |
+| Kurz halten | Start, Stopp, Weiter | Start, Pause, Weiter |
+| 2 Sekunden halten | Zurück auf null | Abbrechen |
+
+- **Timer:** Deine Rakete fliegt zur Schatztruhe auf dem Mond. Ist die Zeit um, geht die Truhe auf und es gibt ein Feuerwerk. Drück die Taste, um es zu beenden.
+- **Stoppuhr:** Für jede volle Minute sammelst du einen Block. Nach fast 10 Stunden hält sie von allein an.
+- Beide laufen weiter, wenn du zur Uhr wechselst. Dort steht die Zeit klein oben.
+- Das Display kann keinen Ton machen. Stell es so hin, dass du es siehst.
+
+## 6. Alles einstellen
 
 Öffne im Browser **http://leon.local**. Dein Handy muss im selben WLAN sein. Klappt das nicht, nimm die Zahlenadresse vom Info-Bildschirm, zum Beispiel `http://192.168.1.50`.
 
+Dort startest du auch den Timer, mit jeder Zeit bis 180 Minuten, und die Stoppuhr.
+
 Dort stellst du ein:
 
+- welche Zeiten es an der Taste gibt und welche Farbe deine Rakete hat
 - Ort für das Wetter
 - wann der Nachtmodus beginnt und endet
 - ob du Testversionen bekommst
 
 Dort kannst du auch sofort nach einem Update suchen.
 
-## 6. Updates
+## 7. Updates
 
 Die kommen über Nacht, von allein. Danach siehst du auf dem Display, was neu ist. Steht dort „Update wird installiert“, zieh den Stecker nicht heraus.
 
-## 7. Wenn etwas nicht klappt
+## 8. Wenn etwas nicht klappt
 
 | Das siehst du | Das hilft |
 |---|---|
@@ -56,6 +79,6 @@ Die kommen über Nacht, von allein. Danach siehst du auf dem Display, was neu is
 | „Kein Wetter“ | Es versucht es gleich noch mal. Dauert es lange, prüf das Internet. |
 | Das Display ist dunkel | Drück kurz die Taste. Bleibt es dunkel, probier ein anderes Netzteil. |
 
-## 8. Wünsche
+## 9. Wünsche
 
 Im [Ideenkatalog](ideen.md) steht, was dein Display noch lernen kann. Kreuz an, was dir gefällt, und schick Stefan ein Foto davon.

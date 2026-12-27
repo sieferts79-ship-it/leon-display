@@ -6,6 +6,14 @@ Versionen folgen dem Muster `vHAUPT.NEBEN.FEHLER`, zum Beispiel `v1.2.0`.
 
 Noch nichts.
 
+## v1.1.0
+
+- Stoppuhr und Timer mit einer Block-Rakete, bedienbar mit der Taste und im Browser. Ist die Zeit um, gibt es ein Feuerwerk
+- Laufende Zeiten überstehen einen Neustart und einen Stromausfall
+- Einstellbar in der Weboberfläche: Zeiten an der Taste, Farbe der Rakete, beide Bildschirme an oder aus
+- Automatische Updates warten, solange Timer oder Stoppuhr läuft
+- Auf den Bildschirmen von Timer und Stoppuhr löscht langes Halten der Taste das WLAN nicht mehr
+
 ## v1.0.0
 
 Erste reguläre Version.

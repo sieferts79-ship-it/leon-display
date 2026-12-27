@@ -13,7 +13,7 @@
 | PSRAM | keiner | Startmeldung der Originalfirmware |
 | Sperren | keine Flash-Verschlüsselung, kein Secure Boot | `espefuse` |
 | USB | USB-C mit CH340 als USB-Seriell-Wandler, 115200 Baud verwenden (ab 230400 traten Lesefehler auf) | Windows, `esptool` |
-| Taster | BOOT (GPIO0), dazu vermutlich EN | BOOT: Testprogramm am Board |
+| Taster | Zwei: oben BOOT (GPIO0), darunter EN. EN ist der Reset-Eingang des Chips: Ein Druck startet das Board neu, die Firmware kann die Taste nicht abfragen | BOOT: Testprogramm am Board, EN: Beschriftung am Board |
 | Abmessungen | offen, für das Gehäuse nachmessen | – |
 
 ## Display

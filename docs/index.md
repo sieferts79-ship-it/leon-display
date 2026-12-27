@@ -6,4 +6,4 @@
 - [Technik](technik.md): Netzwerk, Updates, Notfall-Flashen, Fehlersuche
 - [Hardware](hardware.md): Board, Display, Pinbelegung
 
-Die Dokumente beschreiben Version 1.
+Die Dokumente beschreiben Version 1.1.

@@ -27,6 +27,9 @@ void begin() {
   if (prefs.isKey("night")) current.nightMode = prefs.getBool("night");
   if (prefs.isKey("nightFrom")) current.nightFrom = prefs.getUShort("nightFrom");
   if (prefs.isKey("nightTo")) current.nightTo = prefs.getUShort("nightTo");
+  if (prefs.isKey("timers")) current.timers = prefs.getBool("timers");
+  if (prefs.isKey("presets")) current.presets = prefs.getUShort("presets");
+  if (prefs.isKey("rocket")) current.rocket = prefs.getUChar("rocket");
   prefs.end();
 }
 
@@ -49,6 +52,9 @@ void set(const Settings& next) {
   prefs.putBool("night", next.nightMode);
   prefs.putUShort("nightFrom", next.nightFrom);
   prefs.putUShort("nightTo", next.nightTo);
+  prefs.putBool("timers", next.timers);
+  prefs.putUShort("presets", next.presets);
+  prefs.putUChar("rocket", next.rocket);
   prefs.end();
   xSemaphoreGive(lock);
 }

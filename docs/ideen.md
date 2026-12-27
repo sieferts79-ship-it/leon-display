@@ -13,7 +13,6 @@ Dafür brauchst du nichts zu kaufen. Die neue Funktion kommt über das WLAN.
 | ☐ | ⏳ **Countdown** | Zählt die Tage bis zum Geburtstag oder zu Weihnachten. | ⭐ |
 | ☐ | 🎒 **Erinnerungen** | „Dienstag: Sportsachen!“ | ⭐ |
 | ☐ | 🌙 **Sonne und Mond** | Sonnenaufgang, Sonnenuntergang und Mondphase. | ⭐ |
-| ☐ | 🍅 **Timer** | Für Hausaufgaben, Pausen oder Nudeln. Am Ende blinkt das Display. | ⭐ |
 | ☐ | 📱 **Fernbedienung** | Wechsle die Bildschirme vom Handy aus, im Browser. | ⭐ |
 | ☐ | 📚 **Stundenplan** | Zeigt abends die Fächer von morgen. | ⭐⭐ |
 | ☐ | 🏖️ **Schulferien** | Zählt automatisch bis zu den nächsten Ferien in deinem Bundesland. | ⭐⭐ |

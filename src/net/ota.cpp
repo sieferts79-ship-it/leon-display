@@ -13,6 +13,7 @@
 #include "net/version.h"
 #include "net/wifi_prov.h"
 #include "settings/settings.h"
+#include "timer/timers.h"
 
 // The core would confirm a new version right at boot. We do it after the self-test.
 extern "C" bool verifyRollbackLater() { return true; }
@@ -333,7 +334,9 @@ void run(void*) {
     const bool automatic = false;  // a local build must not be replaced by a release
 #else
     const bool first = !checkedOnce && onlineMs > kFirstCheckDelayMs;
-    const bool automatic = first || nightlyDue() || (checkedOnce && millis() - lastCheck > kCheckIntervalMs);
+    // A running timer or stopwatch goes first; the daily interval makes up for a missed night.
+    const bool automatic =
+        !timers::busy() && (first || nightlyDue() || (checkedOnce && millis() - lastCheck > kCheckIntervalMs));
 #endif
     if (!requested && !automatic) continue;
     checkedOnce = true;

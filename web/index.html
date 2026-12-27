@@ -52,12 +52,58 @@
   .note:empty { margin: 0; }
   .note.bad { color: var(--bad); }
   a { color: var(--accent); }
+  .time { font-size: 2.2rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .buttons { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-bottom: .75rem; }
+  .quiet { background: none; color: var(--text); border: 1px solid var(--muted); }
+  input[type=number] {
+    width: 5.5rem; min-height: 46px; padding: .5rem .7rem; font: inherit; color: inherit;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 9px;
+  }
+  .chip { display: flex; gap: .5rem; align-items: center; min-height: 46px; padding: 0 .8rem; border: 1px solid var(--line); border-radius: 9px; }
+  .chip input { width: 1.2rem; height: 1.2rem; accent-color: var(--accent); }
+  h3 { font-size: 1rem; margin: 1rem 0 .5rem; }
 </style>
 </head>
 <body>
 <main>
   <h1>Leon-Display</h1>
   <p id="offline" class="note bad" role="alert" hidden>Das Display antwortet nicht. Ist es eingesteckt und dein Handy im selben WLAN?</p>
+
+  <section id="timerCard" hidden>
+    <h2>Timer</h2>
+    <p><span id="left" class="time">0:00</span><br><span id="leftState" class="muted"></span></p>
+    <div id="quick" class="buttons"></div>
+    <form id="own" class="buttons">
+      <label for="minutes">Andere Zeit</label><input type="number" id="minutes" min="1" max="180" value="25" required inputmode="numeric"> min
+      <button>Start</button>
+    </form>
+    <div class="buttons">
+      <button id="pause" type="button" class="quiet">Pause</button>
+      <button id="cancel" type="button" class="quiet">Abbrechen</button>
+    </div>
+    <p id="timerNote" class="note" role="status"></p>
+  </section>
+
+  <section id="stopwatchCard" hidden>
+    <h2>Stoppuhr</h2>
+    <p><span id="passed" class="time">0:00:00</span></p>
+    <div class="buttons">
+      <button id="swToggle" type="button">Start</button>
+      <button id="swReset" type="button" class="quiet">Auf null</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Timer und Stoppuhr einstellen</h2>
+    <label class="check"><input type="checkbox" id="timers"> Auf dem Display anzeigen</label>
+    <div id="timerSettings">
+      <h3>Zeiten an der Taste (Minuten)</h3>
+      <div id="presets" class="buttons"></div>
+      <h3>Farbe der Rakete</h3>
+      <div id="rockets" class="buttons"></div>
+    </div>
+    <p id="timersNote" class="note" role="status"></p>
+  </section>
 
   <section>
     <h2>Wetter</h2>
@@ -131,6 +177,65 @@ function show(state) {
   $('to').value = toTime(state.nightTo);
   $('from').disabled = $('to').disabled = !state.night;
   $('beta').checked = state.beta;
+  $('timers').checked = state.timers;
+  for (const id of ['timerCard', 'stopwatchCard', 'timerSettings']) $(id).hidden = !state.timers;
+  $('quick').replaceChildren(...state.presets.map(minutes => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = minutes + ' min';
+    button.onclick = () => timer({ action: 'start', minutes });
+    return button;
+  }));
+  $('presets').replaceChildren(...state.presetChoices.map(minutes => chip('checkbox', minutes, state.presets.includes(minutes), () => {
+    const presets = [...$('presets').querySelectorAll('input')].filter(box => box.checked).map(box => +box.value);
+    if (presets.length) return save({ presets }, 'timersNote', 'Gespeichert.');
+    show(state);
+    note('timersNote', 'Mindestens eine Zeit muss bleiben.', true);
+  })));
+  $('rockets').replaceChildren(...state.rockets.map((name, rocket) =>
+    chip('radio', rocket, rocket === state.rocket, () => save({ rocket }, 'timersNote', 'Gespeichert.'), name)));
+}
+
+function chip(type, value, checked, change, text = value) {
+  const label = document.createElement('label'), input = document.createElement('input');
+  label.className = 'chip';
+  Object.assign(input, { type, value, checked, name: type, onchange: change });
+  label.append(input, text);
+  return label;
+}
+
+// The page counts on by itself and asks the display every few seconds.
+let times = null, timesAt = 0;
+const clock = (seconds, hours) => {
+  const h = Math.floor(seconds / 3600), rest = String(seconds % 60).padStart(2, '0'), m = Math.floor(seconds / 60) % 60;
+  return h || hours ? h + ':' + String(m).padStart(2, '0') + ':' + rest : m + ':' + rest;
+};
+
+function drawTimes() {
+  if (!times) return;
+  const { countdown, stopwatch } = times, since = Date.now() - timesAt;
+  const left = Math.max(0, countdown.left - (countdown.state === 'running' ? since : 0));
+  const passed = stopwatch.passed + (stopwatch.state === 'running' ? since : 0);
+  $('left').textContent = clock(Math.ceil(left / 1000), false);
+  $('leftState').textContent = { idle: 'Bereit', running: 'Läuft', paused: 'Pause', done: 'Die Zeit ist um!' }[countdown.state];
+  $('pause').textContent = countdown.state === 'paused' ? 'Weiter' : 'Pause';
+  $('pause').disabled = !['running', 'paused'].includes(countdown.state);
+  $('cancel').disabled = countdown.state === 'idle';
+  $('cancel').textContent = countdown.state === 'done' ? 'Ausschalten' : 'Abbrechen';
+  $('passed').textContent = clock(Math.floor(passed / 1000), true);
+  $('swToggle').textContent = { idle: 'Start', running: 'Stopp', paused: 'Weiter' }[stopwatch.state];
+  $('swReset').disabled = stopwatch.state === 'idle';
+}
+
+async function timer(action) {
+  try {
+    times = await api('/api/timer', action);
+    timesAt = Date.now();
+    drawTimes();
+    if (action) note('timerNote', '');
+  } catch {
+    if (action) note('timerNote', 'Das hat nicht geklappt. Probier es noch mal.', true);
+  }
 }
 
 async function save(change, noteId, text) {
@@ -173,6 +278,18 @@ $('search').addEventListener('submit', async event => {
   }
   button.disabled = false;
 });
+
+$('own').addEventListener('submit', event => {
+  event.preventDefault();
+  timer({ action: 'start', minutes: Number($('minutes').value) });
+});
+$('pause').onclick = () => timer({ action: 'toggle' });
+$('cancel').onclick = () => timer({ action: 'cancel' });
+$('swToggle').onclick = () => timer({ action: 'stopwatch-toggle' });
+$('swReset').onclick = () => timer({ action: 'stopwatch-reset' });
+$('timers').onchange = () => save({ timers: $('timers').checked }, 'timersNote', $('timers').checked ? 'Timer und Stoppuhr sind an.' : 'Timer und Stoppuhr sind aus.');
+setInterval(drawTimes, 250);
+setInterval(() => { if (!document.hidden && !$('timerCard').hidden && !polling) timer(); }, 3000);
 
 $('night').onchange = () => save({ night: $('night').checked }, 'nightNote', $('night').checked ? 'Nachtmodus ist an.' : 'Nachtmodus ist aus.');
 for (const id of ['from', 'to']) {
@@ -222,6 +339,7 @@ $('check').onclick = async () => {
 
 api('/api/state').then(state => {
   show(state);
+  if (state.timers) timer();
   if (['installing', 'restarting'].includes(state.update.state) && !polling) followUpdate(state.version);
 }).catch(() => { $('offline').hidden = false; });
 </script>
